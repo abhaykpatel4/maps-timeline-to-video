@@ -4,7 +4,7 @@
 
 Turn your Google Maps Timeline into a 3D satellite flyover video. It is one HTML file that runs in your browser. There is no server and no account, and your file is never uploaded.
 
-**[Open the app](https://abhaykpatel4.github.io/maps-timeline-to-video/)** · **[Download the file](https://github.com/abhaykpatel4/maps-timeline-to-video/raw/main/docs/index.html)**
+**[Open the app](https://abhaykpatel4.github.io/maps-timeline-to-video/)**
 
 ![The app with a sample trip, the period chart and the video settings](docs/img/app.jpg)
 
