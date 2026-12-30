@@ -167,7 +167,9 @@ for(const k of['len','hold','vol','res','title','intro','outro','cam','zoom','ti
   if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};
-$('play').onclick=()=>V&&setPlay(!playing);$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
+// on phones the play bar stays at the bottom, so bring the preview back into view when it starts
+const phone=matchMedia('(max-width:860px)'),toPreview=()=>{if(phone.matches&&$('stagebox').getBoundingClientRect().top<-40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('play').onclick=()=>{if(!V)return;setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
 addEventListener('keydown',e=>{if(e.code==='Space'&&V&&!busy&&!$('app').hidden&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();setPlay(!playing)}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&show(frame)}},120)});
 
@@ -182,7 +184,10 @@ $('kml').onclick=()=>{const c=O.col.slice(1),kc='ff'+c.slice(4,6)+c.slice(2,4)+c
   for(let i=0;i<V.F.length;i+=st){const q=V.F[i].c,rg=1.5*LH()*78271.5*Math.cos(q[1]*R)/2**q[2];fl.push(`<gx:FlyTo><gx:duration>${i?st/FPS:.1}</gx:duration><gx:flyToMode>smooth</gx:flyToMode><LookAt><longitude>${q[0].toFixed(5)}</longitude><latitude>${q[1].toFixed(5)}</latitude><altitude>0</altitude><heading>${(((q[4]%360)+360)%360).toFixed(1)}</heading><tilt>${q[3].toFixed(1)}</tilt><range>${rg.toFixed(0)}</range><altitudeMode>relativeToGround</altitudeMode></LookAt></gx:FlyTo>`)}
   save(`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc(O.title.trim()||autoTitle)}</name><Style id="r"><LineStyle><color>${kc}</color><width>5</width></LineStyle></Style>\n<gx:Tour><name>Play this tour</name><gx:Playlist>${fl.join('')}</gx:Playlist></gx:Tour>\n${V.marks.map(m=>`<Placemark><name>${esc(m.name)}</name><Point><coordinates>${m.lon.toFixed(4)},${m.lat.toFixed(4)}</coordinates></Point></Placemark>`).join('')}\n${V.items.map(l=>`<Placemark><name>${esc(l.link?`Connection, ${nf(l.km)} km${l.cut?', route left out':l.dash?', route not recorded':''}`:legName(l))}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${l.P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(' ')}</coordinates></LineString></Placemark>`).join('\n')}\n</Document></kml>`,fname('kml'),'application/vnd.google-earth.kml+xml')};
 
-$('stop').onclick=()=>{cancel=true;$('pt').textContent='Cancelling…'};
+$('stop').onclick=()=>{cancel=true;$('pe').textContent='Cancelling…'};
+const TITLE=document.title,left=s=>s>=5400?`About ${(s/3600).toFixed(1)} hours left`:s>90?`About ${Math.round(s/60)} min left`:`About ${Math.max(5,Math.round(s/5)*5)} sec left`;
+function progress(f,eta,detail){const p=Math.floor(f*100)+'%';$('pb').value=f;$('pp').textContent=p;if(!cancel)$('pe').textContent=eta;$('pt').textContent=detail;document.title=`${p} Making video`}
+let tt;function toast(m,bad){const t=$('toast');clearTimeout(tt);t.hidden=!m;t.className=bad?'bad':'';t.textContent=m||'';if(m)tt=setTimeout(()=>t.hidden=true,8000)}
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 const drawn=()=>new Promise(r=>{const tm=map.style.tileManagers||map.style.sourceCaches;let t;const h=()=>{if(!tm){map.off('render',h);map.once('idle',end);return}if(map._sourcesDirty||map._styleDirty||!map.style._loaded)return;for(const k in tm)if(!tm[k].loaded())return;end()},end=()=>{clearTimeout(t);map.off('render',h);r()};t=setTimeout(end,15000);map.on('render',h)});
 const settled=()=>new Promise(r=>{const t=setTimeout(r,15000);map.once('idle',()=>{clearTimeout(t);r()})});
@@ -197,7 +202,7 @@ $('mp4').onclick=async()=>{
   const est=V.dur*cfg.bitrate/8;let disk=null;if(est>DISK_FROM){if(window.showSaveFilePicker){try{disk=await(await showSaveFilePicker({suggestedName:fname('mp4'),types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]})).createWritable()}catch(e){if(e.name!=='AbortError')$('err').textContent='Could not save there. Choose another folder.';return}}
     else if(est>1.5e9){$('err').textContent='This video is too large for this browser. Choose 720p or a shorter length, or use Chrome or Edge.';return}}
   setPlay(false);busy=true;cancel=false;const keep=frame,ctl=[...document.querySelectorAll('#side button,#side input,#side select,#dock button,#dock input')].filter(e=>e.id!=='stop'&&!e.disabled);ctl.forEach(e=>e.disabled=true);
-  $('prog').hidden=false;$('mp4').hidden=true;$('pt').textContent='Loading the map…';let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  $('prog').hidden=false;$('mp4').hidden=true;document.body.classList.add('busy');toast('');progress(0,'Getting ready…','Keep this page open and visible.');toPreview();let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;let fail=null,enc=null,aenc=null,ok=false;
   try{
     const mux=new Mp4Muxer.Muxer({target:disk?new Mp4Muxer.FileSystemWritableFileStreamTarget(disk):new Mp4Muxer.ArrayBufferTarget(),video:{codec:mc,width:W,height:H,frameRate:FPS},...(acfg?{audio:{codec:ac,numberOfChannels:2,sampleRate:48000}}:{}),fastStart:disk?false:'in-memory'});
@@ -206,16 +211,16 @@ $('mp4').onclick=async()=>{
     sizeStage(W/LW());lastSi=-1;elev=null;let w=settled();pose(0);await w;elev=null;
     const n=V.F.length,raf=()=>new Promise(requestAnimationFrame),zz=t=>new Promise(r=>setTimeout(r,t));
     // download the pictures for the next 30 seconds together, before drawing them one by one
-    const warm=async(a,b)=>{const e=elev;$('pt').textContent=a?$('pt').textContent:'Loading map pictures…';for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
+    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
       for(let k=0;pend&&k<400&&!cancel;k++)await zz(50);lastSi=-1;elev=e};
     lastSi=-1;elev=null;w=settled();pose(0);await w;elev=null;const t0=performance.now();
     for(let i=0;i<n&&!cancel&&!fail;i++){if(i%900===0)await warm(i,Math.min(n,i+900));if(aenc&&i%FPS===0)sound(aenc,i/FPS,n/FPS);pose(i);await drawn();paint(cv,i,true);
       const v=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(v,{keyFrame:i%60===0});v.close();
       while(enc.encodeQueueSize>4&&!fail)await new Promise(r=>setTimeout(r,5));
-      if(i%10===9){$('pb').value=i/n;const s=(performance.now()-t0)/(i+1)*(n-i-1)/1000;$('pt').textContent=`${Math.round(i/n*100)}%${i>60?`, about ${s>90?Math.round(s/60)+' minutes':Math.max(5,Math.round(s/5)*5)+' seconds'} left`:''}. Keep this tab visible.`;$('ov').getContext('2d').drawImage(cv,0,0,LW(),LH())}}
+      if(i%10===9){const s=(performance.now()-t0)/(i+1)*(n-i-1)/1000;progress((i+1)/n,i>60?left(s):'Working out the time…',`${mmss((i+1)/FPS)} of ${mmss(n/FPS)} made. Keep this page open and visible.`);$('ov').getContext('2d').drawImage(cv,0,0,LW(),LH())}}
     if(fail)throw fail;if(!cancel){await enc.flush();if(aenc)await aenc.flush();if(fail)throw fail;mux.finalize();if(disk){await disk.close();disk=null}else save(mux.target.buffer,fname('mp4'),'video/mp4');ok=true}
   }catch(e){$('err').textContent=`The video stopped: ${e.message}. Try 720p or a shorter length.`}
-  try{enc?.close()}catch{}try{aenc?.close()}catch{}try{await disk?.abort()}catch{}lock?.release?.();busy=false;ctl.forEach(e=>e.disabled=false);$('prog').hidden=true;$('pb').value=0;$('mp4').hidden=false;sizeStage();lastSi=-1;elev=null;show(keep);if(ok)$('err').textContent=est>DISK_FROM&&window.showSaveFilePicker?'Video saved.':'Saved to your downloads folder.'};
+  try{enc?.close()}catch{}try{aenc?.close()}catch{}try{await disk?.abort()}catch{}lock?.release?.();busy=false;document.body.classList.remove('busy');document.title=TITLE;ctl.forEach(e=>e.disabled=false);$('prog').hidden=true;$('pb').value=0;$('mp4').hidden=false;sizeStage();lastSi=-1;elev=null;show(keep);if(ok)$('err').textContent=est>DISK_FROM&&window.showSaveFilePicker?'Video saved.':'Saved to your downloads folder.';toast(cancel?'Cancelled. No video was saved.':$('err').textContent,!ok&&!cancel)};
 
 // ---------- music ----------
 function sound(enc,t,dur){ // one second of the song from time t, looped, with a fade at both ends

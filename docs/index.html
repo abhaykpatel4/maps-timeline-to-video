@@ -44,7 +44,9 @@ input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbo
 #side details{border:0;padding:0}#side details p{margin:8px 0}#side summary .soft{font-weight:400}#legs{max-height:280px;overflow-y:auto;padding:2px}.leg{display:flex;gap:9px;padding:6px 0;cursor:pointer}.leg input{margin-top:2px;flex:none}.leg b,.leg span span{display:block}.leg b{font-weight:600}.leg span span{color:var(--mut)}#legsreset{margin-top:8px}
 .hint{color:var(--mut);margin:8px 0 0}
 #exp{z-index:2;position:sticky;bottom:0;background:var(--panel);margin-top:auto}#exp .go{width:100%;padding:10px}.alt{display:flex;gap:6px;margin-top:8px}.alt button{flex:1;padding:6px 4px}
-progress{width:100%;height:8px;accent-color:var(--acc);margin:10px 0 4px}
+#prog{background:#2c2415;border:1px solid var(--acc);border-radius:8px;padding:12px 14px}.ph{display:flex;align-items:baseline;gap:10px}#pp{font-size:30px;line-height:1.1;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}#pe{font-size:16px;font-weight:600}#stop{margin-left:auto;align-self:center}
+progress{appearance:none;display:block;width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:#0c1116;margin:10px 0 8px}progress::-webkit-progress-bar{background:#0c1116}progress::-webkit-progress-value{background:var(--acc)}progress::-moz-progress-bar{background:var(--acc)}#pt{color:var(--mut);font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:var(--acc);color:var(--accink);font-weight:650;border-radius:8px;padding:12px 18px;width:max-content;max-width:calc(100% - 32px)}#toast.bad{background:var(--bad)}
 #dock{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px 12px;min-width:0}
 #tr{display:flex;gap:12px;align-items:center}#play{min-width:76px}#clock{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
 #per{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}#per button{padding:4px 10px}#per i{width:1px;height:20px;background:var(--line);margin:0 4px}#per input{width:136px;padding:4px 8px}#per .sp{flex:1}#per .end{display:inline-flex;gap:6px;align-items:center}
@@ -53,7 +55,9 @@ progress{width:100%;height:8px;accent-color:var(--acc);margin:10px 0 4px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650}.brand span{margin-right:auto}.brand img{display:block}#start .brand{margin-bottom:28px;font-size:16px}#side .brand button{padding:4px 10px}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px 24px;max-width:560px;width:calc(100% - 32px);max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
 .ab{display:flex;gap:14px;align-items:center}.ab button{margin-left:auto;align-self:start}#abt{font-size:20px;font-weight:700}.soft{color:var(--mut)}dialog h3{font-size:15px;margin:18px 0 4px}.lk{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px;margin:12px 0}.lk span{color:var(--mut)}.lk a{justify-self:start;overflow-wrap:anywhere}
-@media(max-width:860px){html,body{height:auto}#app{height:auto;display:block}#stagebox{height:62vh}#side{border-left:0;border-top:1px solid var(--line)}#exp{position:static}}
+@media(max-width:860px){html,body{height:auto}#app{height:auto;display:flex;flex-direction:column;padding-bottom:calc(68px + env(safe-area-inset-bottom))}#stagebox{height:58vh;height:58svh;flex:none}#dock{order:1}#side{order:2;overflow:visible;border-left:0;border-top:1px solid var(--line)}#exp{position:static}
+ #tr,#prog{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}#prog{background:#2c2415;border:0;border-top:2px solid var(--acc);border-radius:0;padding-top:12px}#pp{font-size:34px}
+ #play,#stop,#mp4{min-height:44px}.busy #tr{visibility:hidden}.busy #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
 </style></head><body>
 <div id="start"><div>
@@ -90,7 +94,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
    <div class="f"><label for="col">Route colour</label><input type="color" id="col" style="width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--line);border-radius:6px"></div>
    <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
   <section id="plsec"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>
-  <section id="exp"><button class="go" id="mp4">Download MP4</button><div id="prog" hidden><progress id="pb" max="1" value="0"></progress><div id="pt" class="hint" style="margin:0" role="status"></div><button id="stop" style="margin-top:8px">Cancel</button></div>
+  <section id="exp"><button class="go" id="mp4">Download MP4</button><div id="prog" hidden><div class="ph"><span id="pp">0%</span><span id="pe"></span><button id="stop">Cancel</button></div><progress id="pb" max="1" value="0" aria-label="Video progress"></progress><div id="pt"></div></div>
    <div class="alt"><button id="kml" title="Tour for Google Earth Pro">Google Earth</button><button id="gpx">GPX</button><button id="gj">GeoJSON</button></div><div id="err" class="hint" role="alert"></div></section>
  </aside>
  <div id="dock">
@@ -98,7 +102,8 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
   <div id="per"></div><svg id="bars" role="img" aria-label="Distance travelled over time. Drag to choose a period."></svg><div id="tip"></div>
  </div>
 </div>
-<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.1.0</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.2.0</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
 <p>Turns your Google Maps Timeline into a 3D satellite flyover video. It runs in your browser and has no server of its own.</p>
 <p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view.</p>
 <h3>Open source</h3><p>Free and open source under the MIT licence.</p>
@@ -534,7 +539,9 @@ for(const k of['len','hold','vol','res','title','intro','outro','cam','zoom','ti
   if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};
-$('play').onclick=()=>V&&setPlay(!playing);$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
+// on phones the play bar stays at the bottom, so bring the preview back into view when it starts
+const phone=matchMedia('(max-width:860px)'),toPreview=()=>{if(phone.matches&&$('stagebox').getBoundingClientRect().top<-40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('play').onclick=()=>{if(!V)return;setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
 addEventListener('keydown',e=>{if(e.code==='Space'&&V&&!busy&&!$('app').hidden&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();setPlay(!playing)}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&show(frame)}},120)});
 
@@ -549,7 +556,10 @@ $('kml').onclick=()=>{const c=O.col.slice(1),kc='ff'+c.slice(4,6)+c.slice(2,4)+c
   for(let i=0;i<V.F.length;i+=st){const q=V.F[i].c,rg=1.5*LH()*78271.5*Math.cos(q[1]*R)/2**q[2];fl.push(`<gx:FlyTo><gx:duration>${i?st/FPS:.1}</gx:duration><gx:flyToMode>smooth</gx:flyToMode><LookAt><longitude>${q[0].toFixed(5)}</longitude><latitude>${q[1].toFixed(5)}</latitude><altitude>0</altitude><heading>${(((q[4]%360)+360)%360).toFixed(1)}</heading><tilt>${q[3].toFixed(1)}</tilt><range>${rg.toFixed(0)}</range><altitudeMode>relativeToGround</altitudeMode></LookAt></gx:FlyTo>`)}
   save(`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc(O.title.trim()||autoTitle)}</name><Style id="r"><LineStyle><color>${kc}</color><width>5</width></LineStyle></Style>\n<gx:Tour><name>Play this tour</name><gx:Playlist>${fl.join('')}</gx:Playlist></gx:Tour>\n${V.marks.map(m=>`<Placemark><name>${esc(m.name)}</name><Point><coordinates>${m.lon.toFixed(4)},${m.lat.toFixed(4)}</coordinates></Point></Placemark>`).join('')}\n${V.items.map(l=>`<Placemark><name>${esc(l.link?`Connection, ${nf(l.km)} km${l.cut?', route left out':l.dash?', route not recorded':''}`:legName(l))}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${l.P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(' ')}</coordinates></LineString></Placemark>`).join('\n')}\n</Document></kml>`,fname('kml'),'application/vnd.google-earth.kml+xml')};
 
-$('stop').onclick=()=>{cancel=true;$('pt').textContent='Cancelling…'};
+$('stop').onclick=()=>{cancel=true;$('pe').textContent='Cancelling…'};
+const TITLE=document.title,left=s=>s>=5400?`About ${(s/3600).toFixed(1)} hours left`:s>90?`About ${Math.round(s/60)} min left`:`About ${Math.max(5,Math.round(s/5)*5)} sec left`;
+function progress(f,eta,detail){const p=Math.floor(f*100)+'%';$('pb').value=f;$('pp').textContent=p;if(!cancel)$('pe').textContent=eta;$('pt').textContent=detail;document.title=`${p} Making video`}
+let tt;function toast(m,bad){const t=$('toast');clearTimeout(tt);t.hidden=!m;t.className=bad?'bad':'';t.textContent=m||'';if(m)tt=setTimeout(()=>t.hidden=true,8000)}
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 const drawn=()=>new Promise(r=>{const tm=map.style.tileManagers||map.style.sourceCaches;let t;const h=()=>{if(!tm){map.off('render',h);map.once('idle',end);return}if(map._sourcesDirty||map._styleDirty||!map.style._loaded)return;for(const k in tm)if(!tm[k].loaded())return;end()},end=()=>{clearTimeout(t);map.off('render',h);r()};t=setTimeout(end,15000);map.on('render',h)});
 const settled=()=>new Promise(r=>{const t=setTimeout(r,15000);map.once('idle',()=>{clearTimeout(t);r()})});
@@ -564,7 +574,7 @@ $('mp4').onclick=async()=>{
   const est=V.dur*cfg.bitrate/8;let disk=null;if(est>DISK_FROM){if(window.showSaveFilePicker){try{disk=await(await showSaveFilePicker({suggestedName:fname('mp4'),types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]})).createWritable()}catch(e){if(e.name!=='AbortError')$('err').textContent='Could not save there. Choose another folder.';return}}
     else if(est>1.5e9){$('err').textContent='This video is too large for this browser. Choose 720p or a shorter length, or use Chrome or Edge.';return}}
   setPlay(false);busy=true;cancel=false;const keep=frame,ctl=[...document.querySelectorAll('#side button,#side input,#side select,#dock button,#dock input')].filter(e=>e.id!=='stop'&&!e.disabled);ctl.forEach(e=>e.disabled=true);
-  $('prog').hidden=false;$('mp4').hidden=true;$('pt').textContent='Loading the map…';let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  $('prog').hidden=false;$('mp4').hidden=true;document.body.classList.add('busy');toast('');progress(0,'Getting ready…','Keep this page open and visible.');toPreview();let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;let fail=null,enc=null,aenc=null,ok=false;
   try{
     const mux=new Mp4Muxer.Muxer({target:disk?new Mp4Muxer.FileSystemWritableFileStreamTarget(disk):new Mp4Muxer.ArrayBufferTarget(),video:{codec:mc,width:W,height:H,frameRate:FPS},...(acfg?{audio:{codec:ac,numberOfChannels:2,sampleRate:48000}}:{}),fastStart:disk?false:'in-memory'});
@@ -573,16 +583,16 @@ $('mp4').onclick=async()=>{
     sizeStage(W/LW());lastSi=-1;elev=null;let w=settled();pose(0);await w;elev=null;
     const n=V.F.length,raf=()=>new Promise(requestAnimationFrame),zz=t=>new Promise(r=>setTimeout(r,t));
     // download the pictures for the next 30 seconds together, before drawing them one by one
-    const warm=async(a,b)=>{const e=elev;$('pt').textContent=a?$('pt').textContent:'Loading map pictures…';for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
+    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
       for(let k=0;pend&&k<400&&!cancel;k++)await zz(50);lastSi=-1;elev=e};
     lastSi=-1;elev=null;w=settled();pose(0);await w;elev=null;const t0=performance.now();
     for(let i=0;i<n&&!cancel&&!fail;i++){if(i%900===0)await warm(i,Math.min(n,i+900));if(aenc&&i%FPS===0)sound(aenc,i/FPS,n/FPS);pose(i);await drawn();paint(cv,i,true);
       const v=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(v,{keyFrame:i%60===0});v.close();
       while(enc.encodeQueueSize>4&&!fail)await new Promise(r=>setTimeout(r,5));
-      if(i%10===9){$('pb').value=i/n;const s=(performance.now()-t0)/(i+1)*(n-i-1)/1000;$('pt').textContent=`${Math.round(i/n*100)}%${i>60?`, about ${s>90?Math.round(s/60)+' minutes':Math.max(5,Math.round(s/5)*5)+' seconds'} left`:''}. Keep this tab visible.`;$('ov').getContext('2d').drawImage(cv,0,0,LW(),LH())}}
+      if(i%10===9){const s=(performance.now()-t0)/(i+1)*(n-i-1)/1000;progress((i+1)/n,i>60?left(s):'Working out the time…',`${mmss((i+1)/FPS)} of ${mmss(n/FPS)} made. Keep this page open and visible.`);$('ov').getContext('2d').drawImage(cv,0,0,LW(),LH())}}
     if(fail)throw fail;if(!cancel){await enc.flush();if(aenc)await aenc.flush();if(fail)throw fail;mux.finalize();if(disk){await disk.close();disk=null}else save(mux.target.buffer,fname('mp4'),'video/mp4');ok=true}
   }catch(e){$('err').textContent=`The video stopped: ${e.message}. Try 720p or a shorter length.`}
-  try{enc?.close()}catch{}try{aenc?.close()}catch{}try{await disk?.abort()}catch{}lock?.release?.();busy=false;ctl.forEach(e=>e.disabled=false);$('prog').hidden=true;$('pb').value=0;$('mp4').hidden=false;sizeStage();lastSi=-1;elev=null;show(keep);if(ok)$('err').textContent=est>DISK_FROM&&window.showSaveFilePicker?'Video saved.':'Saved to your downloads folder.'};
+  try{enc?.close()}catch{}try{aenc?.close()}catch{}try{await disk?.abort()}catch{}lock?.release?.();busy=false;document.body.classList.remove('busy');document.title=TITLE;ctl.forEach(e=>e.disabled=false);$('prog').hidden=true;$('pb').value=0;$('mp4').hidden=false;sizeStage();lastSi=-1;elev=null;show(keep);if(ok)$('err').textContent=est>DISK_FROM&&window.showSaveFilePicker?'Video saved.':'Saved to your downloads folder.';toast(cancel?'Cancelled. No video was saved.':$('err').textContent,!ok&&!cancel)};
 
 // ---------- music ----------
 function sound(enc,t,dur){ // one second of the song from time t, looped, with a fade at both ends

@@ -1,5 +1,12 @@
 # What changed
 
+## 1.2.0
+
+- **On phones, the play bar stays at the bottom of the screen** while you change settings. Pressing Play brings the preview back into view.
+- **Clearer progress while a video is made:** large percentage, time left, how much is made, and Cancel. On phones it stays at the bottom of the screen. The percentage is also in the browser tab.
+- A message tells you when the video is saved, cancelled or has failed.
+- On phones, the timeline is now directly under the preview instead of below all the settings.
+
 ## 1.1.0
 
 - **Edit what is in the video.** Add or remove trips from the list, and combine several in one video.
