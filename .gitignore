@@ -1,0 +1,9 @@
+# never commit location data or videos
+*.json
+!src/lib/places.json
+*.gpx
+*.kml
+*.geojson
+*.csv
+*.mp4
+__pycache__/

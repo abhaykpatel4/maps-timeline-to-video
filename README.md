@@ -1,0 +1,61 @@
+<p><img src="docs/icon.svg" alt="" width="72" height="72"></p>
+
+# Maps Timeline to Video
+
+Turn your Google Maps Timeline into a 3D satellite flyover video. It is one HTML file that runs in your browser. There is no server and no account, and your file is never uploaded.
+
+**[Open the app](https://abhaykpatel4.github.io/maps-timeline-to-video/)** · **[Download the file](https://github.com/abhaykpatel4/maps-timeline-to-video/raw/main/docs/index.html)**
+
+![The app with a sample trip, the period chart and the video settings](docs/img/app.jpg)
+
+The trip in the picture is made up. Press **Try a sample trip** to open it.
+
+## What it does
+
+- **Finds your trips** and names the towns on them. Or choose a year, month or any dates on the chart.
+- **Reels, Status and YouTube** shapes: 9:16, 4:5, 1:1 and 16:9, up to 4K, from 10 seconds to 10 minutes.
+- **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Zoom, tilt, map style and stop time can be changed.
+- **Vehicle icons** for car, bus, train, flight, motorcycle, cycling, walking and boat.
+- **Gaps are joined.** A dotted line shows where no route was recorded.
+- **Your own music**, looped or cut to fit, with a fade at the end.
+- **Home stays private.** The last 2 km around home are left out unless you switch that off.
+- **Other downloads**: a KML tour for Google Earth, GPX and GeoJSON.
+
+## Start
+
+1. Export your Timeline.
+   - Android: **Settings, Location, Location services, Timeline, Export Timeline data**.
+   - iPhone: in Google Maps, tap your profile picture, then **Your Timeline**, the **⋯** menu, **Location and privacy settings**, **Export Timeline data**.
+2. Open the app in Chrome or Edge on a computer and drop the file in.
+3. Choose a trip, press **Play** to preview, then **Download MP4**.
+
+Older Google Takeout files, GPX, KML with times, and CSV with latitude, longitude and time also work.
+
+Making the video takes longer than watching it, often several times longer. Keep the tab visible until it finishes. Videos over about 400 MB ask where to save first, because they are written straight to disk.
+
+## Your data
+
+Your points, dates and music stay in the browser and are forgotten when you close the page. Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at.
+
+## Develop
+
+Plain JavaScript in `src`, packed into one file. Needs Python 3 and, for the test, Node.
+
+```
+python src/build.py docs/index.html
+node tests/test_data.js
+```
+
+## Credits
+
+[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT), Material Icons (Apache 2.0) and [Natural Earth](https://www.naturalearthdata.com) (public domain); see [THIRD_PARTY.md](THIRD_PARTY.md). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Keep the credit line in your videos, and check Esri's terms before commercial use.
+
+Google Maps is a trademark of Google LLC. This project is independent and not endorsed by it.
+
+## Licence
+
+[MIT](LICENSE). The bundled software keeps its own licences.
+
+## Contact
+
+Report problems under [Issues](../../issues), or write to abhaykpatel3@gmail.com. Issues are public, so leave out your location file and home address.

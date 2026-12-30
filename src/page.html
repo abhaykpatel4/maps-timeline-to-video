@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maps Timeline to Video: turn Google Timeline into a flyover video</title>
+<meta name="description" content="Turn your Google Maps Timeline into a 3D satellite flyover video, in your browser. Choose a trip, add music and download an MP4. Your file is never uploaded.">
+<link rel="icon" href="/*ICON_URI*/" type="image/svg+xml"><meta name="theme-color" content="#10151b">
+<!--SITE_META-->
+<style>/*MAPLIBRE_CSS*/</style>
+<style>
+:root{--bg:#10151b;--panel:#171e26;--line:#2a343f;--field:#0c1116;--ink:#eef2f5;--mut:#9dabb8;--acc:#ffb347;--accink:#241500;--bad:#ff8f7d;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:#222c37;border:1px solid var(--line);border-radius:6px;padding:7px 12px}button:hover{background:#2b3744}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:650}.go:hover{background:#ffc26b}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+/* start */
+#start{min-height:100%;display:grid;place-items:center;padding:32px 20px}
+#start>div{max-width:680px;width:100%}
+#start h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}#start p{color:var(--mut);margin:0 0 20px;max-width:62ch}
+#drop{border:2px dashed #465462;border-radius:10px;padding:40px 24px;text-align:center;background:var(--panel)}
+#drop.over,body.over #drop{border-color:var(--acc);background:#1f2730}
+#drop strong{display:block;font-size:18px;margin-bottom:14px}#drop button{margin:4px}
+#msg{min-height:22px;margin:14px 0;color:var(--bad)}#msg.ok{color:var(--mut)}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600}details p,details li{color:var(--mut)}#start details p{margin:8px 0 0}ol{margin:8px 0 0;padding-left:20px}
+/* editor */
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 336px;grid-template-rows:minmax(0,1fr) auto}
+#stagebox{position:relative;overflow:hidden;background:#080b0f;min-height:260px}
+#stage{position:absolute;left:50%;top:50%;transform-origin:0 0;background:#000;overflow:hidden}
+#map{position:absolute;inset:0}#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;max-width:320px;text-align:center}
+#side{grid-row:1/3;grid-column:2;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
+#side section{padding:14px 16px;border-bottom:1px solid var(--line)}#side h2{font-size:14px;margin:0 0 10px}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.f output{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.f.r{grid-template-columns:92px minmax(0,1fr) 52px}
+input[type=text],input[type=date],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.c{display:flex;gap:9px;align-items:center;margin:9px 0}
+.seg{display:flex}.seg button{flex:1;padding:6px 0;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+[aria-pressed=true]{background:#40331f!important;border-color:var(--acc)!important;color:#ffd9a0;position:relative;z-index:1}
+.trip{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.trip b{display:block;font-weight:600}.trip span{color:var(--mut)}
+#trips{max-height:230px;overflow-y:auto;padding:1px}
+.hint{color:var(--mut);margin:8px 0 0}
+#exp{position:sticky;bottom:0;background:var(--panel);margin-top:auto}#exp .go{width:100%;padding:10px}.alt{display:flex;gap:6px;margin-top:8px}.alt button{flex:1;padding:6px 4px}
+progress{width:100%;height:8px;accent-color:var(--acc);margin:10px 0 4px}
+#dock{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px 12px;min-width:0}
+#tr{display:flex;gap:12px;align-items:center}#play{min-width:76px}#clock{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+#per{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}#per button{padding:4px 10px}#per i{width:1px;height:20px;background:var(--line);margin:0 4px}#per input{width:136px;padding:4px 8px}#per .sp{flex:1}
+#bars{width:100%;height:92px;display:block;cursor:crosshair;touch-action:none}
+#tip{color:var(--mut);min-height:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650}.brand span{margin-right:auto}.brand img{display:block}#start .brand{margin-bottom:28px;font-size:16px}#side .brand button{padding:4px 10px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:22px 24px;max-width:560px;width:calc(100% - 32px);max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
+.ab{display:flex;gap:14px;align-items:center}.ab button{margin-left:auto;align-self:start}#abt{font-size:20px;font-weight:700}.soft{color:var(--mut)}dialog h3{font-size:15px;margin:18px 0 4px}.lk{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px;margin:12px 0}.lk span{color:var(--mut)}.lk a{justify-self:start;overflow-wrap:anywhere}
+@media(max-width:860px){html,body{height:auto}#app{height:auto;display:block}#stagebox{height:62vh}#side{border-left:0;border-top:1px solid var(--line)}#exp{position:static}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
+</style></head><body>
+<div id="start"><div>
+ <div class="brand"><img src="/*ICON_URI*/" alt="" width="40" height="40"><span>Maps Timeline to Video</span><button data-about>About</button></div>
+ <h1>Turn your location history into a flyover video</h1>
+ <p>Choose a period, preview the route on a 3D satellite map, then download the video. Your file is read inside this browser and is never uploaded.</p>
+ <div id="drop"><strong>Drop Timeline.json here</strong><button class="go" id="pick">Choose file</button><button id="pickdir">Choose folder</button><button id="sample">Try a sample trip</button></div>
+ <div id="msg" role="status"></div>
+ <details open><summary>Get your file from Google</summary><ol><li>Android: open Settings, Location, Location services, Timeline, then Export Timeline data.</li><li>iPhone: open Google Maps, tap your profile picture, Your Timeline, the ⋯ menu, Location and privacy settings, then Export Timeline data.</li><li>Move the file to this computer and drop it above.</li></ol><p>If early months are missing, check the auto-delete period in the same Timeline settings.</p></details>
+ <details><summary>Other files that work</summary><p>Older Google Takeout files (Records.json and the monthly files), GPX, KML with times, and CSV with latitude, longitude and time columns. You can add several at once.</p></details>
+ <details><summary>What goes online</summary><p>Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at. Your points, dates and files are not sent.</p></details>
+</div></div>
+<div id="app" hidden>
+ <div id="stagebox"><div id="stage"><div id="map"></div><canvas id="ov"></canvas></div><div id="note" hidden></div></div>
+ <aside id="side">
+  <section class="brand"><img src="/*ICON_URI*/" alt="" width="28" height="28"><span>Maps Timeline to Video</span><button id="again" title="Open another file">Open</button><button data-about>About</button></section>
+  <section><h2>Trips found</h2><div id="trips"></div></section>
+  <section><h2>Video</h2>
+   <div class="f"><span id="lp">Made for</span><div class="seg" id="pre" role="group" aria-labelledby="lp"><button data-a="9:16" data-l="30">Reels, Status</button><button data-a="16:9" data-l="60">YouTube</button></div></div>
+   <div class="f"><span id="la">Shape</span><div class="seg" id="asp" role="group" aria-labelledby="la"><button data-v="9:16">9:16</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="16:9">16:9</button></div></div>
+   <div class="f r"><label for="len">Length</label><input type="range" id="len" min="10" max="600" step="5"><output id="leno"></output></div>
+   <div class="f r"><label for="hold">Stop time</label><input type="range" id="hold" min="0" max="10" step="0.5" title="How long to stay at each destination"><output id="holdo"></output></div>
+   <div class="f"><label for="res">Quality</label><select id="res"><option value="720">720p, fastest</option><option value="1080">1080p</option><option value="2160">4K, slow</option></select></div>
+   <div class="f"><label for="title">Title</label><input type="text" id="title" maxlength="60"></div>
+   <label class="c"><input type="checkbox" id="intro">Open from space</label><label class="c"><input type="checkbox" id="outro">End with totals</label></section>
+  <section><h2>Music</h2><div style="display:flex;gap:8px"><button id="addmus">Add music</button><button id="delmus" hidden>Remove</button></div><p class="hint" id="musn" role="status" style="overflow-wrap:anywhere"></p>
+   <div class="f r" id="volrow" hidden><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="5"><output id="volo"></output></div></section>
+  <section><h2>Map</h2>
+   <div class="f"><label for="cam">Camera</label><select id="cam"><option value="follow">Follow the route</option><option value="north">Follow, north up</option><option value="overview">Whole area</option></select></div>
+   <div class="f r"><label for="zoom">Zoom</label><input type="range" id="zoom" min="-3" max="4" step="0.25"><output id="zoomo"></output></div>
+   <div class="f r"><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="70" step="5"><output id="tilto"></output></div>
+   <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="hyb">Satellite with labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
+   <div class="f"><label for="col">Route colour</label><input type="color" id="col" style="width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--line);border-radius:6px"></div>
+   <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
+  <section id="plsec"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>
+  <section id="exp"><button class="go" id="mp4">Download MP4</button><div id="prog" hidden><progress id="pb" max="1" value="0"></progress><div id="pt" class="hint" style="margin:0" role="status"></div><button id="stop" style="margin-top:8px">Cancel</button></div>
+   <div class="alt"><button id="kml" title="Tour for Google Earth Pro">Google Earth</button><button id="gpx">GPX</button><button id="gj">GeoJSON</button></div><div id="err" class="hint" role="alert"></div></section>
+ </aside>
+ <div id="dock">
+  <div id="tr"><button class="go" id="play">Play</button><input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Position in video"><span id="clock"></span></div>
+  <div id="per"></div><svg id="bars" role="img" aria-label="Distance travelled over time. Drag to choose a period."></svg><div id="tip"></div>
+ </div>
+</div>
+<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="/*ICON_URI*/" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version /*VERSION*/</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
+<p>Turns your Google Maps Timeline into a 3D satellite flyover video. It runs in your browser and has no server of its own.</p>
+<p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view.</p>
+<h3>Open source</h3><p>Free and open source under the MIT licence.</p>
+<div class="lk"><span>Guide</span><a href="/*REPO*/#readme" target="_blank" rel="noreferrer">How to use it</a><span>Web version</span><a href="/*SITE*/" target="_blank" rel="noreferrer">/*SITE_TEXT*/</a><span>Report a problem</span><a href="/*REPO*/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a><span>Contact</span><a href="mailto:abhaykpatel3@gmail.com?subject=Maps%20Timeline%20to%20Video">abhaykpatel3@gmail.com</a><span>Licence</span><a href="/*REPO*/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT</a><span>Source code</span><a href="/*REPO*/" target="_blank" rel="noreferrer">github.com/abhaykpatel4/maps-timeline-to-video</a></div>
+<p class="soft">Issues are public, so leave out your location file and home address.</p>
+<p class="soft">Uses MapLibre GL JS (BSD-3-Clause), mp4-muxer (MIT), Material Icons (Apache 2.0) and Natural Earth place names (public domain). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Google Maps is a trademark of Google LLC. This app is independent and not endorsed by Google.</p></dialog>
+<input type="file" id="mus" accept="audio/*" hidden><input type="file" id="file" multiple accept=".json,.gpx,.kml,.csv" hidden><input type="file" id="dir" webkitdirectory hidden>
+<script>/*MAPLIBRE_JS*/</script><script>/*MUXER_JS*/</script>
+<script>const PLACES=/*PLACES*/;
+/*ICONS_JS*/
+/*DATA_JS*/
+/*SAMPLE_JS*/
+/*UI_JS*/
+</script></body></html>
