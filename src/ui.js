@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),F1='"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},sel={a:0,b:0},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'follow',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:true,marks:true,hide:true};
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:true,marks:true,hide:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};
