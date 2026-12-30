@@ -13,9 +13,10 @@ The trip in the picture is made up. Press **Try a sample trip** to open it.
 ## What it does
 
 - **Finds your trips** and names the towns on them. Or choose a year, month or any dates on the chart.
+- **You choose what goes in.** Combine trips, add another period, and take single journeys out or keep them in.
 - **Reels, Status and YouTube** shapes: 9:16, 4:5, 1:1 and 16:9, up to 4K, from 10 seconds to 10 minutes.
 - **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Zoom, tilt, map style and stop time can be changed.
-- **Vehicle icons** for car, bus, train, flight, motorcycle, cycling, walking and boat.
+- **Vehicle icons**, if you switch them on, for car, bus, train, flight, motorcycle, cycling, walking and boat.
 - **Gaps are joined.** A dotted line shows where no route was recorded.
 - **Your own music**, looped or cut to fit, with a fade at the end.
 - **Home stays private.** The last 2 km around home are left out unless you switch that off.
@@ -27,11 +28,13 @@ The trip in the picture is made up. Press **Try a sample trip** to open it.
    - Android: **Settings, Location, Location services, Timeline, Export Timeline data**.
    - iPhone: in Google Maps, tap your profile picture, then **Your Timeline**, the **⋯** menu, **Location and privacy settings**, **Export Timeline data**.
 2. Open the app in Chrome or Edge on a computer and drop the file in.
-3. Choose a trip, press **Play** to preview, then **Download MP4**.
+3. Choose a trip. Press **Add** beside another trip to combine them, or open **Journeys** to take parts out. Press **Play** to preview, then **Download MP4**.
 
 Older Google Takeout files, GPX, KML with times, and CSV with latitude, longitude and time also work.
 
 Making the video takes longer than watching it, often several times longer. Keep the tab visible until it finishes. Videos over about 400 MB ask where to save first, because they are written straight to disk.
+
+See [what changed](CHANGELOG.md) in each version.
 
 ## Your data
 

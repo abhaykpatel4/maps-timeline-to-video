@@ -101,25 +101,32 @@ function trimHome(l,M,km){let p=l.p;const h=M.homeAt(l.t0);if(!h)return p;let a=
 function fit(b,LW,LH,pad){ // centre and zoom that show a [w,s,e,n] box
   const my=l=>Math.log(Math.tan(Math.PI/4+cl(l,-84,84)*R/2)),w=Math.max((b[2]-b[0])/360,1e-5),h=Math.max((my(b[3])-my(b[1]))/(2*Math.PI),1e-5);
   const z=Math.min(Math.log2(LW*pad/512/w),Math.log2(LH*pad/512/h)),c=(my(b[1])+my(b[3]))/2;return[(b[0]+b[2])/2,(2*Math.atan(Math.exp(c))-Math.PI/2)/R,cl(z,1,15)]}
-function connect(legs,all){ // joins the end of each journey to the start of the next one
+function connect(legs,all,rest){ // joins the end of each journey to the start of the next one
   const out=[];let pre=null;legs.forEach((l,i)=>{out.push(pre?{...l,p:[pre,...l.p],km:l.km+hav(pre,l.p[0])}:{...l});pre=null;const n=legs[i+1];if(!n)return;const a=l.p.at(-1),b=n.p[0],gap=hav(a,b);if(gap<=5)return;if(gap<=Math.max(5,.04*Math.max(l.km,n.km))){pre=a;return} // small gap: the next journey simply starts where this one ended
     // use the recorded route of journeys that were left out, when there is one; otherwise a straight dashed line
     const via=all.filter(q=>q.t0>=l.t1&&q.t1<=n.t0&&q!==l&&q!==n&&hav(q.p[0],q.p.at(-1))>gap*.25).slice(0,8),p=[a,...via.flatMap(q=>q.p),b];
     let km=0,known=0;for(let k=1;k<p.length;k++)km+=hav(p[k-1],p[k]);for(const q of via)known+=q.km;
     const ok=via.length&&known>km*.6&&km<gap*2.5;
-    out.push({link:true,dash:!ok,p:ok?p:[a,b],km:ok?km:gap,t0:a.t,t1:b.t,from:l.to,to:n.from})});return out}
+    // a journey the person took out of the video is not drawn again, and its distance is not counted
+    const cut=!ok&&rest.some(q=>q.t0>=l.t1&&q.t1<=n.t0&&hav(q.p[0],q.p.at(-1))>gap*.25);
+    out.push({link:true,cut,dash:!ok,p:ok?p:[a,b],km:ok?km:gap,t0:a.t,t1:b.t,from:l.to,to:n.from})});return out}
 function modeAt(l,t){let best=null;for(const a of l.acts)if(a.t0<=t&&a.t1>=t&&(!best||a.km>best.km))best=a;if(best)return best.mode;
   let d=30*6e4;for(const a of l.acts){const e=Math.min(Math.abs(a.t0-t),Math.abs(a.t1-t));if(e<d){d=e;best=a}}return best?best.mode:(l.mode||'').split(' and ')[0]}
-function plan(M,o){ // o: a,b,len,LW,LH,cam,zoom,tilt,intro,outro,hide
-  let legs=M.legs.filter(l=>l.t1>=o.a&&l.t0<o.b);
+// ---------- choosing periods and journeys ----------
+function mergeRanges(r){const o=[];for(const q of r.slice().sort((a,b)=>a.a-b.a)){const l=o.at(-1);if(l&&q.a<=l.b)l.b=Math.max(l.b,q.b);else o.push({...q})}return o}
+const cutRange=(r,c)=>r.flatMap(q=>q.b<=c.a||q.a>=c.b?[q]:[{a:q.a,b:c.a},{a:c.b,b:q.b}].filter(z=>z.b>z.a));
+const inRanges=(r,l)=>r.some(q=>l.t1>=q.a&&l.t0<q.b);
+function legTitle(l){const a=l.from&&l.from.place.name||'',b=l.to&&l.to.place.name||'';return a&&b?(a===b?(a==='Home'?'Out from home':`Around ${a}`):`${a} to ${b}`):b?`To ${b}`:a?`From ${a}`:''}
+function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that must stay), len,LW,LH,cam,zoom,tilt,intro,outro,hide
+  const off=o.off||new Set(),pin=o.pin||new Set(),picked=l=>inRanges(o.ranges,l)&&!off.has(l.t0);let legs=M.legs.filter(picked);const rest=M.legs.filter(l=>!picked(l));
   legs=legs.map(l=>{const p=o.hide?trimHome(l,M,2):l.p;let km=0;for(let i=1;i<p.length;i++)km+=hav(p[i-1],p[i]);return{...l,p,km}}).filter(l=>l.p.length>1&&l.km>1);
   if(!legs.length)return null;const every=legs.slice();
   const dI=cl(o.len*.11,3,5),dO=cl(o.len*.13,3.8,5.5),io=(o.intro?dI:0)+(o.outro?dO:0),budget=Math.max(o.len-io,2.5);
-  const byKm=legs.slice().sort((a,b)=>b.km-a.km),byT=(a,b)=>a.t0-b.t0,sorted=legs.slice().sort(byT);let items;
-  for(let n=Math.min(byKm.length,Math.max(1,Math.floor(budget/2.6)));n>0;n-=Math.max(1,Math.floor(n*.04))){ // fewer journeys until they and their connections fit
-    legs=byKm.slice(0,n).sort(byT);items=connect(legs,sorted);if(n===1||items.length*2.1+legs.length*o.hold<=budget)break}
+  const pinned=legs.filter(l=>pin.has(l.t0)).length,byKm=legs.slice().sort((a,b)=>pin.has(b.t0)-pin.has(a.t0)||b.km-a.km),byT=(a,b)=>a.t0-b.t0,sorted=legs.slice().sort(byT);let items;
+  for(let n=Math.min(byKm.length,Math.max(1,pinned,Math.floor(budget/2.6)));n>0;n-=Math.max(1,Math.floor(n*.04))){ // fewer journeys until they and their connections fit
+    legs=byKm.slice(0,n).sort(byT);items=connect(legs,sorted,rest);if(n<=Math.max(1,pinned)||items.length*2.1+legs.length*o.hold<=budget)break}
   legs=items.filter(l=>!l.link);
-  const actsOf=l=>M.acts.filter(a=>a.mode&&a.t1>l.p[0].t&&a.t0<l.p.at(-1).t&&a.km>Math.max(1,l.km*.04));
+  const actsOf=l=>l.cut?[]:M.acts.filter(a=>a.mode&&a.t1>l.p[0].t&&a.t0<l.p.at(-1).t&&a.km>Math.max(1,l.km*.04));
   const bb=[180,90,-180,-90];for(const l of items){l.P=resample(l.p);if(!l.link){let h=0;for(let i=1;i<l.p.length;i++)h=Math.max(h,hav(l.p[i-1],l.p[i]));l.dash=h>30&&h>l.km*.6}l.acts=actsOf(l);if(l.link){const m={};for(const a of l.acts)m[a.mode]=(m[a.mode]||0)+a.km;l.modes=m;l.mode=Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||''}
     for(const q of l.P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])}}
   const stops=items.filter(l=>!l.link&&l.to).length,hd=stops?Math.min(o.hold,budget*.6/stops):0,holds=items.map(l=>!l.link&&l.to&&hd>.05?hd:0);
@@ -129,7 +136,7 @@ function plan(M,o){ // o: a,b,len,LW,LH,cam,zoom,tilt,intro,outro,hide
   const nm=s=>s&&s.place.name||'',SC=[],all=fit(bb,o.LW,o.LH*(o.LW>o.LH?.72:.6),.8);all[1]+=(o.LW>o.LH?.1:.04)*360/2**all[2]*o.LH/512*Math.cos(all[1]*R);
   if(o.intro)SC.push({k:'intro',d:dI,to:legs[0].P[0]});
   items.forEach((l,i)=>{const a=nm(l.from),b=nm(l.to);
-    SC.push({k:'leg',d:mn+(free-mn*items.length)*w[i]/W,P:l.P,km:l.km,z:zf(l.km),dz:near2(l.km),dash:!!l.dash,name:a&&b?(a===b?(a==='Home'?'Out from home':`Around ${a}`):`${a} to ${b}`):b?`To ${b}`:a?`From ${a}`:'',l});
+    SC.push({k:'leg',cut:!!l.cut,kmc:l.cut?0:l.km,d:mn+(free-mn*items.length)*w[i]/W,P:l.P,km:l.km,z:zf(l.km),dz:near2(l.km),dash:!!l.dash,name:legTitle(l),l});
     if(holds[i])SC.push({k:'hold',leg:SC.at(-1),d:holds[i],at:l.P.at(-1),z:zf(l.km)+(o.zfx?near2(l.km)*.7:.3),name:b||'Staying here',sub:span(l.to.t0,l.to.t1).replace(/ \d{4}/g,'')})});
   if(o.outro)SC.push({k:'outro',d:dO});
   const cam=[],F=[],near=(b,r)=>{while(b-r>180)b-=360;while(b-r<-180)b+=360;return b};let B=0,base=0;const flat=o.cam!=='follow';
@@ -142,7 +149,7 @@ function plan(M,o){ // o: a,b,len,LW,LH,cam,zoom,tilt,intro,outro,hide
         if(!flat)B=near(brg(at(s.P,g-w*.4),at(s.P,g+w)),B);c=[h[0],h[1],z,o.tilt,B]}
       if(o.cam==='overview'&&s.k!=='intro'&&s.k!=='outro')c=[all[0],all[1],all[2]+o.zoom,Math.min(o.tilt,35),0];
       cam.push(c);F.push({s,si,u,p,g})}
-    if(s.k==='leg')base+=s.km});
+    if(s.k==='leg')base+=s.kmc});
   const sm=(j,sig)=>{const r=Math.ceil(sig*3),k=[];let t=0;for(let i=-r;i<=r;i++){k.push(Math.exp(-.5*(i/sig)**2));t+=k.at(-1)}
     return cam.map((_,i)=>{let v=0;for(let m=-r;m<=r;m++)v+=k[m+r]*cam[cl(i+m,0,cam.length-1)][j];return v/t})};
   const S=[sm(0,11),sm(1,11),sm(2,18),sm(3,18),sm(4,24)];F.forEach((f,i)=>f.c=S.map(a=>a[i]));

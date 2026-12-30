@@ -1,7 +1,11 @@
 const $=i=>document.getElementById(i),F1='"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+// what is in the video: chosen periods, journeys taken out, and journeys that must stay
+let ranges=[],off=new Set(),pin=new Set(),adding=false;
+const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
+function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
-let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},sel={a:0,b:0},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:true,marks:true,hide:true};
+let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};
@@ -18,7 +22,7 @@ async function load(files){
   say(`Finding trips in ${nf(out.pts.length)} points…`,1);await new Promise(r=>setTimeout(r,20));
   M=analyse(out.pts,out.acts);if(!M.legs.length){say('The file loaded, but it has no journeys longer than 1.5 km.');return}
   $('start').hidden=true;$('app').hidden=false;
-  if(M.t1-M.t0>120*DAY&&M.trips.length)sel={a:M.trips[0].t0,b:M.trips[0].t1+1};else sel={a:M.t0,b:M.t1+1};
+  if(M.t1-M.t0>120*DAY&&M.trips.length)choose({a:M.trips[0].t0,b:M.trips[0].t1+1});else choose({a:M.t0,b:M.t1+1});
   const y=D(M.t1).getUTCFullYear();view={y:D(M.t0).getUTCFullYear()===y?y:null,m:null};
   syncUI();drawTrips();drawPer();makeMap()}
 
@@ -54,10 +58,10 @@ function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.m
   if(!ratio){const c=$('ov');c.width=Math.round(LW()*pr);c.height=Math.round(LH()*pr)}}
 const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
 let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)return;
-  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,zoom:+O.zoom,tilt:+O.tilt,a:sel.a,b:sel.b,LW:LW(),LH:LH()});
-  autoTitle=span(sel.a,sel.b-1);$('title').placeholder=autoTitle;
-  const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();tip();
-  if(!ok){note('No journeys in this period. Choose a longer one below.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
+  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
+  {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
+  const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
+  if(!ok){note(ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
   note('');$('seek').max=V.F.length-1;show(Math.round(f*V.F.length))},60)}
 
 // ---------- drawing one frame ----------
@@ -93,8 +97,8 @@ function paint(cv,i,full){
   else if(s.k==='outro'){const a=ss((T-.7)/.7),it=[[`${nf(V.km)} km`,'on this map'],...V.modes.map(m=>[`${nf(m[1])} km`,(m[0]==='Walking'||m[0]==='Running'||m[0]==='Cycling'?'':'by ')+m[0].toLowerCase()])],cols=port?Math.min(2,it.length):it.length,rows=Math.ceil(it.length/cols),h=(100+rows*98)*U,y0=port?H*.08:0;
     x.shadowBlur=0;x.globalAlpha=a*.6;x.fillStyle='#03070e';x.fillRect(0,0,W,y0+h);x.globalAlpha=a;tx(title,W/2,y0+52*U,28*U,600,'#ffe0b0','center',W-pad*2);
     it.forEach((r,j)=>{const row=j/cols|0,inRow=Math.min(cols,it.length-row*cols),cw=(W-pad)/cols,X=W/2+(j%cols-(inRow-1)/2)*cw,Y=y0+(122+row*98)*U;x.globalAlpha=ss((T-1-j*.18)/.5);tx(r[0],X,Y,46*U,700,'#fff','center',cw*.9);tx(r[1],X,Y+30*U,21*U,400,'#dfe7f2','center')})}
-  else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.km)} km`:`${nf(s.base)} km`;let sub=cs.sub||'';
-    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${dstr(cp[2])}, ${h}:${m}${mode?`  ·  ${mode}`:''}${cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
+  else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:`${nf(s.base)} km`;let sub=cs.sub||'';
+    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${dstr(cp[2])}, ${h}:${m}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
@@ -110,12 +114,14 @@ function tick(){if(!playing||busy)return;const i=f0+Math.floor((performance.now(
 // ---------- period picker ----------
 function drawPer(){const el=$('per');el.textContent='';const btn=(t,on,fn,dis)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.disabled=!!dis;b.onclick=fn;el.append(b);return b};
   const Y=new Set(),Ms=new Set();for(const d of M.days.keys()){const y=D(d).getUTCFullYear();Y.add(y);if(y===view.y)Ms.add(D(d).getUTCMonth())}
-  const pick=(y,m)=>{view={y,m};sel=y==null?{a:M.t0,b:M.t1+1}:m==null?{a:Date.UTC(y,0),b:Date.UTC(y+1,0)}:{a:Date.UTC(y,m),b:Date.UTC(y,m+1)};changed()};
+  const pick=(y,m)=>{view={y,m};choose(y==null?{a:M.t0,b:M.t1+1}:m==null?{a:Date.UTC(y,0),b:Date.UTC(y+1,0)}:{a:Date.UTC(y,m),b:Date.UTC(y,m+1)},adding);adding=false;changed()};
   btn('All',view.y==null,()=>pick(null,null));[...Y].sort().forEach(y=>btn(y,view.y===y&&view.m==null,()=>pick(y,null)));
   if(view.y!=null){el.append(document.createElement('i'));MON.forEach((n,m)=>btn(n,view.m===m,()=>pick(view.y,m),!Ms.has(m)))}
   const sp=document.createElement('span');sp.className='sp';el.append(sp);
-  for(const[k,l]of[['a','From'],['b','To']]){const i=document.createElement('input');i.type='date';i.setAttribute('aria-label',l);i.min=iso(M.t0);i.max=iso(M.t1);i.value=iso(Math.min(M.t1,Math.max(M.t0,k==='a'?sel.a:sel.b-1)));
-    i.onchange=()=>{const v=Date.parse(i.value);if(isNaN(v))return;if(k==='a')sel.a=v;else sel.b=v+DAY;if(sel.b<=sel.a)k==='a'?sel.b=sel.a+DAY:sel.a=sel.b-DAY;changed()};el.append(i)}
+  const end=document.createElement('span');end.className='end';
+  end.append(btn(adding?'Adding…':'Add a period',adding,()=>{adding=!adding;drawPer();tip()}));end.firstChild.title='Keep what is chosen and add another period from the timeline';el.append(end);
+  for(const[k,l]of[['a','From'],['b','To']]){const i=document.createElement('input');i.type='date';i.setAttribute('aria-label',l);i.min=iso(M.t0);i.max=iso(M.t1);i.value=iso(Math.min(M.t1,Math.max(M.t0,k==='a'?sel().a:sel().b-1)));
+    i.onchange=()=>{const v=Date.parse(i.value);if(isNaN(v))return;const q=sel();if(k==='a')q.a=v;else q.b=v+DAY;if(q.b<=q.a)k==='a'?q.b=q.a+DAY:q.a=q.b-DAY;choose(q);changed()};end.append(i)}
   bars()}
 let BK=[];const NS='http://www.w3.org/2000/svg';
 function bars(){const sv=$('bars'),W=sv.clientWidth||800,H=92,ax=18;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.textContent='';
@@ -124,20 +130,32 @@ function bars(){const sv=$('bars'),W=sv.clientWidth||800,H=92,ax=18;sv.setAttrib
   for(let t=a;t<b;){const d=D(t),e=Math.min(b,unit==='m'?Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1):t+(unit==='w'?7:1)*DAY);let km=0;for(let q=t;q<e;q+=DAY)km+=M.days.get(q)||0;BK.push({a:t,b:e,km});t=e}
   const mx=Math.max(...BK.map(q=>q.km),1),add=(n,at,tx)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;sv.append(e)};
   sv._t=X=>a+cl(X/W)*(b-a);const X=t=>(t-a)/(b-a)*W;
-  const s0=cl(X(sel.a),0,W),s1=cl(X(sel.b),0,W);if(s1>s0)add('rect',{x:s0,y:0,width:s1-s0,height:H-ax,fill:'#ffb347','fill-opacity':.13});
-  for(const q of BK){const h=q.km?Math.max(2,Math.sqrt(q.km/mx)*(H-ax-8)):0,x=X(q.a),w=Math.max(1,X(q.b)-x-1);if(h)add('rect',{x,y:H-ax-h,width:w,height:h,rx:Math.min(2,w/3),fill:q.b>sel.a&&q.a<sel.b?'#ffb347':'#526272'})}
+  for(const z of ranges){const s0=cl(X(z.a),0,W),s1=cl(X(z.b),0,W);if(s1>s0)add('rect',{x:s0,y:0,width:s1-s0,height:H-ax,fill:'#ffb347','fill-opacity':.13})}
+  for(const q of BK){const h=q.km?Math.max(2,Math.sqrt(q.km/mx)*(H-ax-8)):0,x=X(q.a),w=Math.max(1,X(q.b)-x-1);if(h)add('rect',{x,y:H-ax-h,width:w,height:h,rx:Math.min(2,w/3),fill:ranges.some(z=>q.b>z.a&&q.a<z.b)?'#ffb347':'#526272'})}
   add('line',{x1:0,x2:W,y1:H-ax+.5,y2:H-ax+.5,stroke:'#3a4653'});
   let last=-99;for(let t=a;t<b;t+=DAY){const d=D(t),day=d.getUTCDate(),mo=d.getUTCMonth();let l='';if(nd>800){if(!mo&&day===1)l=d.getUTCFullYear()}else if(nd>45){if(day===1)l=MON[mo]}else if(day===1||day%5===0)l=day;
     if(l!==''&&X(t)-last>34&&X(t)<W-24){add('text',{x:X(t)+1,y:H-4,fill:'#9dabb8','font-size':12},l);last=X(t)}}}
-function tip(q){$('tip').textContent=q?`${q.b-q.a>DAY?span(q.a,q.b-1):span(q.a,q.a)}: ${nf(q.km)} km`:V?`${span(sel.a,sel.b-1)}: showing ${V.legs.length>=V.total?`all ${V.total}`:`the longest ${V.legs.length} of ${V.total}`} ${V.total===1?'journey':'journeys'}${V.legs.length<V.total?'. A longer video shows more.':'.'}`:'Drag across the chart to choose a period.'}
-{const sv=$('bars');let s=null;const T=e=>sv._t(e.clientX-sv.getBoundingClientRect().left);
- sv.onpointerdown=e=>{if(busy)return;s=T(e);sv.setPointerCapture(e.pointerId)};
- sv.onpointermove=e=>{const t=T(e);if(s!=null){const lo=BK.findLast(q=>q.a<=Math.min(s,t))||BK[0],hi=BK.findLast(q=>q.a<=Math.max(s,t))||BK[0];sel={a:lo.a,b:hi.b};bars()}else tip(BK.findLast(q=>q.a<=t))};
- sv.onpointerup=e=>{if(s==null)return;sv.onpointermove(e);s=null;changed()};sv.onpointerleave=()=>s==null&&tip()}
+function tip(q){$('tip').textContent=q?`${q.b-q.a>DAY?span(q.a,q.b-1):span(q.a,q.a)}: ${nf(q.km)} km`:adding?'Drag across the chart, or press a year or month, to add it to the video.':V?`${ranges.length>1?`${ranges.length} periods`:span(sel().a,sel().b-1)}: showing ${V.legs.length>=V.total?`all ${V.total}`:`the longest ${V.legs.length} of ${V.total}`} ${V.total===1?'journey':'journeys'}${V.legs.length<V.total?'. A longer video shows more.':'.'}`:'Drag across the chart to choose a period.'}
+{const sv=$('bars');let s=null,s0=[];const T=e=>sv._t(e.clientX-sv.getBoundingClientRect().left);
+ sv.onpointerdown=e=>{if(busy)return;s=T(e);s0=ranges;if(!adding){off.clear();pin.clear()}sv.setPointerCapture(e.pointerId)};
+ sv.onpointermove=e=>{const t=T(e);if(s!=null){const lo=BK.findLast(q=>q.a<=Math.min(s,t))||BK[0],hi=BK.findLast(q=>q.a<=Math.max(s,t))||BK[0];ranges=mergeRanges([...(adding?s0:[]),{a:lo.a,b:hi.b}]);bars()}else tip(BK.findLast(q=>q.a<=t))};
+ sv.onpointerup=e=>{if(s==null)return;sv.onpointermove(e);s=null;adding=false;changed()};sv.onpointerleave=()=>s==null&&tip()}
 function changed(){setPlay(false);drawPer();drawTrips();replan()}
 function drawTrips(){const el=$('trips');el.textContent='';if(!M.trips.length){el.textContent='No trips more than 50 km from home.';el.className='hint';return}
-  for(const t of M.trips){const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');b.className='trip';n.textContent=tripName(t);s.textContent=`${span(t.t0,t.t1)}, ${nf(t.km)} km`;b.append(n,s);b.setAttribute('aria-pressed',sel.a===t.t0&&sel.b===t.t1+1);
-    b.onclick=()=>{const a=D(t.t0),y=a.getUTCFullYear();sel={a:t.t0,b:t.t1+1};view={y:D(t.t1).getUTCFullYear()===y?y:null,m:null};changed()};el.append(b)}}
+  for(const t of M.trips){const row=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),q={a:t.t0,b:t.t1+1},on=ranges.some(z=>z.a<=q.a&&z.b>=q.b);
+    row.className='row';b.className='trip';n.textContent=tripName(t);s.textContent=`${span(t.t0,t.t1)}, ${nf(t.km)} km`;b.append(n,s);b.setAttribute('aria-pressed',on);b.title='Show only this trip';
+    b.onclick=()=>{const y=D(t.t0).getUTCFullYear();choose(q);adding=false;view={y:D(t.t1).getUTCFullYear()===y?y:null,m:null};changed()};
+    x.textContent=on?'Remove':'Add';x.setAttribute('aria-label',`${x.textContent} ${n.textContent}, ${span(t.t0,t.t1)}`);
+    x.onclick=()=>{if(on)ranges=cutRange(ranges,q);else{choose(q,true);for(const l of M.legs)if(l.t1>=q.a&&l.t0<q.b)off.delete(l.t0)}
+      const ys=ranges.length?[D(sel().a).getUTCFullYear(),D(sel().b-1).getUTCFullYear()]:[];if(view.y!=null&&ys.some(v=>v!==view.y))view={y:ys[0]===ys[1]?ys[0]:null,m:null};else view.m=null;changed()};
+    row.append(b,x);el.append(row)}}
+// every journey in the chosen periods, with a tick for those in the video
+function drawLegs(){const el=$('legs'),top=el.scrollTop;el.textContent='';const inn=new Set((V?.legs||[]).map(l=>l.t0)),can=new Set((V?.every||[]).map(l=>l.t0)),all=M.legs.filter(l=>inRanges(ranges,l)),MAX=200;
+  const list=all.length>MAX?all.slice().sort((a,b)=>(inn.has(b.t0)||off.has(b.t0))-(inn.has(a.t0)||off.has(a.t0))||b.km-a.km).slice(0,MAX).sort((a,b)=>a.t0-b.t0):all;
+  for(const l of list){const lb=document.createElement('label'),i=document.createElement('input'),t=document.createElement('span'),n=document.createElement('b'),s=document.createElement('span'),near=!off.has(l.t0)&&!can.has(l.t0);
+    lb.className='leg';i.type='checkbox';i.checked=inn.has(l.t0);i.disabled=near&&!!V;n.textContent=legTitle(l)||dstr(l.t0);s.textContent=`${dstr(l.t0)}, ${l.mode?l.mode+', ':''}${nf(l.km)} km${i.disabled?', hidden near home':!i.checked&&!off.has(l.t0)?', left out to fit':''}`;t.append(n,s);lb.append(i,t);
+    i.onchange=()=>{if(i.checked){off.delete(l.t0);pin.add(l.t0)}else{off.add(l.t0);pin.delete(l.t0)}setPlay(false);$('legsreset').hidden=false;replan()};el.append(lb)}
+  el.scrollTop=top;$('legsn').textContent=`${inn.size} of ${all.length} in the video`;$('legsh').hidden=all.length<=MAX;$('legsh').textContent=`Showing the ${MAX} longest.`;$('legsreset').hidden=!off.size&&!pin.size}
 function drawPlaces(){const el=$('places');if(el.contains(document.activeElement))return;el.textContent='';const w=new Map();for(const l of V?.legs||[])for(const s of[l.from,l.to])if(s)w.set(s.place,Math.max(w.get(s.place)||0,s.t1-s.t0));
   const list=[...w].filter(e=>e[1]>6*HR).slice(0,14);$('plsec').hidden=!list.length;
   for(const[p]of list){const i=document.createElement('input');i.type='text';i.value=p.name;i.maxLength=40;i.style.margin='3px 0';const c=`${p.lat.toFixed(1)}, ${p.lon.toFixed(1)}`;i.placeholder=`Unnamed place near ${c}`;i.setAttribute('aria-label',`Name of place near ${c}`);i.onchange=()=>{p.name=i.value.trim();drawTrips();replan(true)};el.append(i)}}
@@ -154,7 +172,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&V&&!busy&&!$('app').hidden&&
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&show(frame)}},120)});
 
 // ---------- exports ----------
-const fname=e=>`timeline ${iso(sel.a)} to ${iso(Math.min(M.t1,sel.b-1))}.${e}`;
+const fname=e=>`timeline ${iso(sel().a)} to ${iso(Math.min(M.t1,sel().b-1))}.${e}`;
 function save(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);window.LAST={name,data}}
 const esc=s=>s.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),utc=u=>D(u).toISOString().slice(0,19)+'Z';
 const legName=l=>`${dstr(l.t0)}${l.mode?', '+l.mode:''}, ${nf(l.km)} km`;
@@ -162,7 +180,7 @@ $('gpx').onclick=()=>save(`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version=
 $('gj').onclick=()=>save(JSON.stringify({type:'FeatureCollection',features:V.every.map(l=>({type:'Feature',properties:{name:legName(l),mode:l.mode,km:+l.km.toFixed(1),start:utc(l.p[0].u),end:utc(l.p.at(-1).u)},geometry:{type:'LineString',coordinates:l.p.map(p=>[+p.lon.toFixed(6),+p.lat.toFixed(6)])}}))}),fname('geojson'),'application/geo+json');
 $('kml').onclick=()=>{const c=O.col.slice(1),kc='ff'+c.slice(4,6)+c.slice(2,4)+c.slice(0,2),st=15,fl=[];
   for(let i=0;i<V.F.length;i+=st){const q=V.F[i].c,rg=1.5*LH()*78271.5*Math.cos(q[1]*R)/2**q[2];fl.push(`<gx:FlyTo><gx:duration>${i?st/FPS:.1}</gx:duration><gx:flyToMode>smooth</gx:flyToMode><LookAt><longitude>${q[0].toFixed(5)}</longitude><latitude>${q[1].toFixed(5)}</latitude><altitude>0</altitude><heading>${(((q[4]%360)+360)%360).toFixed(1)}</heading><tilt>${q[3].toFixed(1)}</tilt><range>${rg.toFixed(0)}</range><altitudeMode>relativeToGround</altitudeMode></LookAt></gx:FlyTo>`)}
-  save(`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc(O.title.trim()||autoTitle)}</name><Style id="r"><LineStyle><color>${kc}</color><width>5</width></LineStyle></Style>\n<gx:Tour><name>Play this tour</name><gx:Playlist>${fl.join('')}</gx:Playlist></gx:Tour>\n${V.marks.map(m=>`<Placemark><name>${esc(m.name)}</name><Point><coordinates>${m.lon.toFixed(4)},${m.lat.toFixed(4)}</coordinates></Point></Placemark>`).join('')}\n${V.items.map(l=>`<Placemark><name>${esc(l.link?`Connection, ${nf(l.km)} km${l.dash?', route not recorded':''}`:legName(l))}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${l.P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(' ')}</coordinates></LineString></Placemark>`).join('\n')}\n</Document></kml>`,fname('kml'),'application/vnd.google-earth.kml+xml')};
+  save(`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2"><Document><name>${esc(O.title.trim()||autoTitle)}</name><Style id="r"><LineStyle><color>${kc}</color><width>5</width></LineStyle></Style>\n<gx:Tour><name>Play this tour</name><gx:Playlist>${fl.join('')}</gx:Playlist></gx:Tour>\n${V.marks.map(m=>`<Placemark><name>${esc(m.name)}</name><Point><coordinates>${m.lon.toFixed(4)},${m.lat.toFixed(4)}</coordinates></Point></Placemark>`).join('')}\n${V.items.map(l=>`<Placemark><name>${esc(l.link?`Connection, ${nf(l.km)} km${l.cut?', route left out':l.dash?', route not recorded':''}`:legName(l))}</name><styleUrl>#r</styleUrl><LineString><tessellate>1</tessellate><coordinates>${l.P.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(' ')}</coordinates></LineString></Placemark>`).join('\n')}\n</Document></kml>`,fname('kml'),'application/vnd.google-earth.kml+xml')};
 
 $('stop').onclick=()=>{cancel=true;$('pt').textContent='Cancelling…'};
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
@@ -215,6 +233,7 @@ $('delmus').onclick=()=>{setPlay(false);music=null;AU.removeAttribute('src');$('
 document.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>$('about').showModal());
 $('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
 $('sample').onclick=()=>load([new File([sampleTrip()],'sample.json')]);
+$('legsreset').onclick=()=>{off.clear();pin.clear();setPlay(false);replan()};
 $('again').onclick=()=>location.reload();
 
 // ---------- file inputs ----------

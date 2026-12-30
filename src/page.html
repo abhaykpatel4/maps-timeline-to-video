@@ -40,12 +40,14 @@ input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbo
 [aria-pressed=true]{background:#40331f!important;border-color:var(--acc)!important;color:#ffd9a0;position:relative;z-index:1}
 .trip{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px}.trip b{display:block;font-weight:600}.trip span{color:var(--mut)}
 #trips{max-height:230px;overflow-y:auto;padding:1px}
+.row{display:flex;gap:6px;margin:6px 0}.row .trip{margin:0;flex:1;min-width:0}.row>button:last-child{padding:4px 0;width:72px;flex:none}
+#side details{border:0;padding:0}#side details p{margin:8px 0}#side summary .soft{font-weight:400}#legs{max-height:280px;overflow-y:auto;padding:2px}.leg{display:flex;gap:9px;padding:6px 0;cursor:pointer}.leg input{margin-top:2px;flex:none}.leg b,.leg span span{display:block}.leg b{font-weight:600}.leg span span{color:var(--mut)}#legsreset{margin-top:8px}
 .hint{color:var(--mut);margin:8px 0 0}
-#exp{position:sticky;bottom:0;background:var(--panel);margin-top:auto}#exp .go{width:100%;padding:10px}.alt{display:flex;gap:6px;margin-top:8px}.alt button{flex:1;padding:6px 4px}
+#exp{z-index:2;position:sticky;bottom:0;background:var(--panel);margin-top:auto}#exp .go{width:100%;padding:10px}.alt{display:flex;gap:6px;margin-top:8px}.alt button{flex:1;padding:6px 4px}
 progress{width:100%;height:8px;accent-color:var(--acc);margin:10px 0 4px}
 #dock{border-top:1px solid var(--line);background:var(--panel);padding:10px 16px 12px;min-width:0}
 #tr{display:flex;gap:12px;align-items:center}#play{min-width:76px}#clock{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
-#per{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}#per button{padding:4px 10px}#per i{width:1px;height:20px;background:var(--line);margin:0 4px}#per input{width:136px;padding:4px 8px}#per .sp{flex:1}
+#per{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}#per button{padding:4px 10px}#per i{width:1px;height:20px;background:var(--line);margin:0 4px}#per input{width:136px;padding:4px 8px}#per .sp{flex:1}#per .end{display:inline-flex;gap:6px;align-items:center}
 #bars{width:100%;height:92px;display:block;cursor:crosshair;touch-action:none}
 #tip{color:var(--mut);min-height:20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650}.brand span{margin-right:auto}.brand img{display:block}#start .brand{margin-bottom:28px;font-size:16px}#side .brand button{padding:4px 10px}
@@ -69,11 +71,12 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
  <aside id="side">
   <section class="brand"><img src="/*ICON_URI*/" alt="" width="28" height="28"><span>Maps Timeline to Video</span><button id="again" title="Open another file">Open</button><button data-about>About</button></section>
   <section><h2>Trips found</h2><div id="trips"></div></section>
+  <section><details id="legsec"><summary>Journeys <span class="soft" id="legsn"></span></summary><p>Untick a journey to take it out. Tick one to keep it in.</p><div id="legs"></div><p class="hint" id="legsh" hidden></p><button id="legsreset" hidden>Undo all changes</button></details></section>
   <section><h2>Video</h2>
    <div class="f"><span id="lp">Made for</span><div class="seg" id="pre" role="group" aria-labelledby="lp"><button data-a="9:16" data-l="30">Reels, Status</button><button data-a="16:9" data-l="60">YouTube</button></div></div>
    <div class="f"><span id="la">Shape</span><div class="seg" id="asp" role="group" aria-labelledby="la"><button data-v="9:16">9:16</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="16:9">16:9</button></div></div>
    <div class="f r"><label for="len">Length</label><input type="range" id="len" min="10" max="600" step="5"><output id="leno"></output></div>
-   <div class="f r"><label for="hold">Stop time</label><input type="range" id="hold" min="0" max="10" step="0.5" title="How long to stay at each destination"><output id="holdo"></output></div>
+   <div class="f r"><label for="hold">Stop time</label><input type="range" id="hold" min="0" max="5" step="0.1" title="How long to stay at each destination"><output id="holdo"></output></div>
    <div class="f"><label for="res">Quality</label><select id="res"><option value="720">720p, fastest</option><option value="1080">1080p</option><option value="2160">4K, slow</option></select></div>
    <div class="f"><label for="title">Title</label><input type="text" id="title" maxlength="60"></div>
    <label class="c"><input type="checkbox" id="intro">Open from space</label><label class="c"><input type="checkbox" id="outro">End with totals</label></section>
@@ -99,7 +102,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 <p>Turns your Google Maps Timeline into a 3D satellite flyover video. It runs in your browser and has no server of its own.</p>
 <p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view.</p>
 <h3>Open source</h3><p>Free and open source under the MIT licence.</p>
-<div class="lk"><span>Guide</span><a href="/*REPO*/#readme" target="_blank" rel="noreferrer">How to use it</a><span>Web version</span><a href="/*SITE*/" target="_blank" rel="noreferrer">/*SITE_TEXT*/</a><span>Report a problem</span><a href="/*REPO*/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a><span>Contact</span><a href="mailto:abhaykpatel3@gmail.com?subject=Maps%20Timeline%20to%20Video">abhaykpatel3@gmail.com</a><span>Licence</span><a href="/*REPO*/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT</a><span>Source code</span><a href="/*REPO*/" target="_blank" rel="noreferrer">github.com/abhaykpatel4/maps-timeline-to-video</a></div>
+<div class="lk"><span>Guide</span><a href="/*REPO*/#readme" target="_blank" rel="noreferrer">How to use it</a><span>Web version</span><a href="/*SITE*/" target="_blank" rel="noreferrer">/*SITE_TEXT*/</a><span>New versions</span><a href="/*REPO*/releases" target="_blank" rel="noreferrer">What changed</a><span>Report a problem</span><a href="/*REPO*/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a><span>Contact</span><a href="mailto:abhaykpatel3@gmail.com?subject=Maps%20Timeline%20to%20Video">abhaykpatel3@gmail.com</a><span>Licence</span><a href="/*REPO*/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT</a><span>Source code</span><a href="/*REPO*/" target="_blank" rel="noreferrer">github.com/abhaykpatel4/maps-timeline-to-video</a></div>
 <p class="soft">Issues are public, so leave out your location file and home address.</p>
 <p class="soft">Uses MapLibre GL JS (BSD-3-Clause), mp4-muxer (MIT), Material Icons (Apache 2.0) and Natural Earth place names (public domain). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Google Maps is a trademark of Google LLC. This app is independent and not endorsed by Google.</p></dialog>
 <input type="file" id="mus" accept="audio/*" hidden><input type="file" id="file" multiple accept=".json,.gpx,.kml,.csv" hidden><input type="file" id="dir" webkitdirectory hidden>
