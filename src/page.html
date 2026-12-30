@@ -32,8 +32,9 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;max-width:320px;text-align:center}
 #side{grid-row:1/3;grid-column:2;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
 #side section{padding:14px 16px;border-bottom:1px solid var(--line)}#side h2{font-size:14px;margin:0 0 10px}
-.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.f output{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.f.r{grid-template-columns:92px minmax(0,1fr) 52px}
-input[type=text],input[type=date],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.f output{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.f.r{grid-template-columns:92px minmax(0,1fr) 62px}.f small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.f label{line-height:1.25}
+input[type=number]{padding:5px 4px 5px 7px!important}
+input[type=text],input[type=number],input[type=date],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
 input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
 .c{display:flex;gap:9px;align-items:center;margin:9px 0}
 .seg{display:flex}.seg button{flex:1;padding:6px 0;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
@@ -57,7 +58,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .ab{display:flex;gap:14px;align-items:center}.ab button{margin-left:auto;align-self:start}#abt{font-size:20px;font-weight:700}.soft{color:var(--mut)}dialog h3{font-size:15px;margin:18px 0 4px}.lk{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px;margin:12px 0}.lk span{color:var(--mut)}.lk a{justify-self:start;overflow-wrap:anywhere}
 @media(max-width:860px){html,body{height:auto}#app{height:auto;display:flex;flex-direction:column;padding-bottom:calc(68px + env(safe-area-inset-bottom))}#stagebox{height:58vh;height:58svh;flex:none}#dock{order:1}#side{order:2;overflow:visible;border-left:0;border-top:1px solid var(--line)}#exp{position:static}
  #tr,#prog{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}#prog{background:#2c2415;border:0;border-top:2px solid var(--acc);border-radius:0;padding-top:12px}#pp{font-size:34px}
- #play,#stop,#mp4{min-height:44px}.busy #tr{visibility:hidden}.busy #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+ #play,#stop,#mp4{min-height:44px}input[type=text],input[type=number],input[type=date],select{font-size:16px}#per input{width:146px}.busy #tr{visibility:hidden}.busy #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
 </style></head><body>
 <div id="start"><div>
@@ -79,18 +80,19 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
   <section><h2>Video</h2>
    <div class="f"><span id="lp">Made for</span><div class="seg" id="pre" role="group" aria-labelledby="lp"><button data-a="9:16" data-l="30">Reels, Status</button><button data-a="16:9" data-l="60">YouTube</button></div></div>
    <div class="f"><span id="la">Shape</span><div class="seg" id="asp" role="group" aria-labelledby="la"><button data-v="9:16">9:16</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="16:9">16:9</button></div></div>
-   <div class="f r"><label for="len">Length</label><input type="range" id="len" min="10" max="600" step="5"><output id="leno"></output></div>
-   <div class="f r"><label for="hold">Stop time</label><input type="range" id="hold" min="0" max="5" step="0.1" title="How long to stay at each destination"><output id="holdo"></output></div>
+   <div class="f r"><label for="len">Length <small>sec</small></label><input type="range" id="len" min="10" max="600" step="5"><input type="number" id="lenn" min="10" max="600" step="1" inputmode="decimal" aria-label="Length in seconds"></div>
+   <div class="f r"><label for="hold">Stop at each place <small>sec</small></label><input type="range" id="hold" min="0" max="5" step="0.1" title="How long to stay at each destination"><input type="number" id="holdn" min="0" max="5" step="0.1" inputmode="decimal" aria-label="Stop at each place, in seconds"></div>
    <div class="f"><label for="res">Quality</label><select id="res"><option value="720">720p, fastest</option><option value="1080">1080p</option><option value="2160">4K, slow</option></select></div>
    <div class="f"><label for="title">Title</label><input type="text" id="title" maxlength="60"></div>
    <label class="c"><input type="checkbox" id="intro">Open from space</label><label class="c"><input type="checkbox" id="outro">End with totals</label></section>
   <section><h2>Music</h2><div style="display:flex;gap:8px"><button id="addmus">Add music</button><button id="delmus" hidden>Remove</button></div><p class="hint" id="musn" role="status" style="overflow-wrap:anywhere"></p>
-   <div class="f r" id="volrow" hidden><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="5"><output id="volo"></output></div></section>
+   <div class="f r" id="volrow" hidden><label for="vol">Volume <small>%</small></label><input type="range" id="vol" min="0" max="100" step="5"><input type="number" id="voln" min="0" max="100" step="1" inputmode="decimal" aria-label="Volume in percent"></div></section>
   <section><h2>Map</h2>
    <div class="f"><label for="cam">Camera</label><select id="cam"><option value="follow">Follow the route</option><option value="north">Follow, north up</option><option value="overview">Whole area</option></select></div>
-   <div class="f r"><label for="zoom">Zoom</label><input type="range" id="zoom" min="-3" max="4" step="0.25"><output id="zoomo"></output></div>
-   <div class="f r"><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="70" step="5"><output id="tilto"></output></div>
-   <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="hyb">Satellite with labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
+   <div class="f"><label for="motion">Camera moves</label><select id="motion"><option value="0">Gentle</option><option value="1">Lively</option><option value="2">Dramatic</option></select></div>
+   <div class="f r"><label for="zoom">Zoom <small>0 = auto</small></label><input type="range" id="zoom" min="-3" max="4" step="0.25"><input type="number" id="zoomn" min="-3" max="4" step="0.05" inputmode="decimal" aria-label="Zoom, 0 is automatic"></div>
+   <div class="f r"><label for="tilt">Tilt <small>degrees</small></label><input type="range" id="tilt" min="0" max="70" step="5"><input type="number" id="tiltn" min="0" max="70" step="1" inputmode="decimal" aria-label="Tilt in degrees"></div>
+   <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="cit">Satellite, major cities</option><option value="hyb">Satellite, all labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
    <div class="f"><label for="col">Route colour</label><input type="color" id="col" style="width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--line);border-radius:6px"></div>
    <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
   <section id="plsec"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>

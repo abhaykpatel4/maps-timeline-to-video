@@ -5,7 +5,7 @@ const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
 function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};
@@ -49,7 +49,7 @@ function makeMap(){
   let errs=0;map.on('error',()=>{if(++errs===6)$('err').textContent='Some map pictures are not loading. Check your internet connection.'});
   map.once('load',()=>{look();replan();window.READY=true})}
 function look(){const v=(l,on)=>map.setLayoutProperty(l,'visibility',on?'visible':'none');
-  v('sat',O.base==='sat'||O.base==='hyb');v('lab',O.base==='hyb');v('str',O.base==='str');v('dark',O.base==='dark');
+  v('sat',['sat','cit','hyb'].includes(O.base));v('lab',O.base==='hyb');v('str',O.base==='str');v('dark',O.base==='dark');
   for(const l of['done','doned','glow','cur','curd'])map.setPaintProperty(l,'line-color',O.col);
   map.setTerrain(O.ter?{source:'dem',exaggeration:1.5}:null);elev=null}
 function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.min(b.width/LW(),b.height/LH())*.96,s=$('stage').style;
@@ -58,11 +58,15 @@ function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.m
   if(!ratio){const c=$('ov');c.width=Math.round(LW()*pr);c.height=Math.round(LH()*pr)}}
 const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
 let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)return;
-  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
+  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
   {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
   const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
   if(!ok){note(ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
   note('');$('seek').max=V.F.length-1;show(Math.round(f*V.F.length))},60)}
+
+// ---------- major cities (100,000 people or more) ----------
+let CITY=null;function majorCities(){if(CITY)return CITY;const a=PLACES.filter(p=>p[3]>=100).sort((p,q)=>q[3]-p[3]).map(p=>({name:p[0],lon:p[1],lat:p[2]}));
+  a.forEach((t,i)=>{let b=9e3;for(let j=0;j<i;j++){if(Math.abs(a[j].lat-t.lat)*111>b)continue;const d=hav(a[j],t);if(d<b)b=d}t.room=b});return CITY=a} // room: km to the nearest bigger city
 
 // ---------- drawing one frame ----------
 function groundAt(c){if(!O.ter||!map.terrain)return 0;try{const L=new maplibregl.LngLat(c[0],c[1]),t=map.terrain,e=t.getElevationForLngLatZoom?t.getElevationForLngLatZoom(L,Math.min(12,Math.max(0,Math.floor(c[2])))):t.getElevationForLngLat(L,map.transform);return isFinite(e)?Math.max(0,e):null}catch{return null}}
@@ -79,6 +83,11 @@ function paint(cv,i,full){
   const T=f.u*s.d,nx=V.SC[f.si+1],brief=q=>q&&q.k==='hold'&&q.d<1.2;let cs=s,cp=f.p,cg=f.g;if(brief(s)){cs=s.leg;cp=cs.P.at(-1);cg=1}
   const mode=cp?modeAt(cs.l,cp[2]):s.k==='hold'?modeAt(s.leg.l,s.leg.P.at(-1)[2]):'',fade=Math.min(ss(T/.4),ss((s.d-T)/.3)),pad=(port?46:54)*U,bot=H-(port?H*.13:44*U);
   x.shadowColor='rgba(0,0,0,.85)';
+  if(O.base==='cit'&&c[2]>3.2){ // larger towns first: each needs room from any bigger one, so names fade in as the camera comes closer
+    const kmW=W*78.2715*Math.cos(c[1]*R)/2**c[2],need=kmW*(port?.24:.13),reach=kmW*(.75+c[3]/50),vis=s.k==='intro'?1:ss(1);
+    for(const t of majorCities()){if(t.room<need*.8)continue;const d=hav(t,{lon:c[0],lat:c[1]});if(d>reach||(O.marks&&V.marks.some(m=>m.name&&hav(m,t)<Math.max(15,need*.6))))continue;
+      const o=map.project([t.lon,t.lat]);if(o.x<20||o.x>W-20||o.y<H*.1||o.y>bot-110*U)continue;
+      x.globalAlpha=.92*vis*cl((t.room-need*.8)/(need*.4))*cl((o.y-H*.1)/60)*cl((reach-d)/(reach*.15));x.shadowBlur=5*k;x.fillStyle='#fff';x.beginPath();x.arc(o.x,o.y,3*U,0,7);x.fill();const left=o.x>W*.8;tx(t.name,o.x+(left?-8:8)*U,o.y+6*U,17*U,500,'#fff',left?'right':'left')}}
   if(O.marks){const vis=s.k==='intro'?ss((f.u-.8)/.2):1,rad=230*2**(9-c[2])*(W/1280+.4);
     if(vis)for(const m of V.marks){if(!m.name||hav(m,{lon:c[0],lat:c[1]})>rad)continue;const o=map.project([m.lon,m.lat]);if(o.x<0||o.x>W||o.y<H*.13||o.y>bot-120*U)continue;
       x.globalAlpha=vis*cl((o.y-H*.13)/50);x.shadowBlur=6*k;x.beginPath();x.arc(o.x,o.y,5*U,0,7);x.fillStyle='#fff';x.fill();const mv=f.p||(s.k==='hold'?s.leg.P.at(-1):null),mo=mv&&map.project([mv[0],mv[1]]),off=mo&&Math.hypot(mo.x-o.x,mo.y-o.y)<34*U?32:12,left=o.x>W*.72;tx(m.name,o.x+(left?-off:off)*U,o.y-8*U,21*U,600,'#fff',left?'right':'left')}}
@@ -102,7 +111,7 @@ function paint(cv,i,full){
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
-  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${O.base==='sat'||O.base==='hyb'?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
+  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
   x.globalAlpha=1;x.shadowBlur=0;const n=V.F.length,b=Math.max(1-i/12,1-(n-1-i)/18);if(b>0&&full){x.fillStyle=`rgba(0,0,0,${cl(b)})`;x.fillRect(0,0,W,H)}}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function show(i){frame=cl(i,0,V.F.length-1);pose(frame);$('seek').value=frame;$('clock').textContent=`${mmss(frame/FPS)} / ${mmss(V.dur)}`}
@@ -162,8 +171,12 @@ function drawPlaces(){const el=$('places');if(el.contains(document.activeElement
 
 // ---------- settings ----------
 function syncUI(){$('pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===O.asp&&+b.dataset.l===+O.len));for(const k in O){const e=$(k);if(k==='asp')e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===O.asp));else if(e.type==='checkbox')e.checked=O[k];else e.value=O[k]}
-  $('leno').textContent=O.len<60?O.len+' s':mmss(O.len);$('holdo').textContent=O.hold+' s';$('volo').textContent=O.vol+'%';$('zoomo').textContent=+O.zoom===0?'Auto':(O.zoom>0?'+':'')+O.zoom;$('tilto').textContent=O.tilt+'°'}
-for(const k of['len','hold','vol','res','title','intro','outro','cam','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
+  for(const k of NUM){const n=$(k+'n');if(document.activeElement!==n)n.value=O[k]}}
+// the number beside each slider can be typed; it is used as soon as it is within the limits
+const NUM=['len','hold','vol','zoom','tilt'];for(const k of NUM){const n=$(k+'n'),e=$(k),use=v=>{if(v===+O[k])return;O[k]=v;syncUI();if(k==='vol')AU.volume=v/100;else{setPlay(false);replan(true)}};
+  n.oninput=()=>{const v=n.valueAsNumber;if(isFinite(v)&&v>=+n.min&&v<=+n.max)use(v)};
+  n.onblur=()=>{const v=n.valueAsNumber;if(isFinite(v))use(Math.round(cl(v,+n.min,+n.max)*100)/100);n.value=O[k]};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
+for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
   if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};

@@ -32,8 +32,9 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 #note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;max-width:320px;text-align:center}
 #side{grid-row:1/3;grid-column:2;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;display:flex;flex-direction:column}
 #side section{padding:14px 16px;border-bottom:1px solid var(--line)}#side h2{font-size:14px;margin:0 0 10px}
-.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.f output{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.f.r{grid-template-columns:92px minmax(0,1fr) 52px}
-input[type=text],input[type=date],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
+.f{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}.f output{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}.f.r{grid-template-columns:92px minmax(0,1fr) 62px}.f small{display:block;color:var(--mut);font-size:12px;line-height:1.2}.f label{line-height:1.25}
+input[type=number]{padding:5px 4px 5px 7px!important}
+input[type=text],input[type=number],input[type=date],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;min-width:0}
 input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px;margin:0}
 .c{display:flex;gap:9px;align-items:center;margin:9px 0}
 .seg{display:flex}.seg button{flex:1;padding:6px 0;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
@@ -57,7 +58,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
 .ab{display:flex;gap:14px;align-items:center}.ab button{margin-left:auto;align-self:start}#abt{font-size:20px;font-weight:700}.soft{color:var(--mut)}dialog h3{font-size:15px;margin:18px 0 4px}.lk{display:grid;grid-template-columns:130px minmax(0,1fr);gap:7px 12px;margin:12px 0}.lk span{color:var(--mut)}.lk a{justify-self:start;overflow-wrap:anywhere}
 @media(max-width:860px){html,body{height:auto}#app{height:auto;display:flex;flex-direction:column;padding-bottom:calc(68px + env(safe-area-inset-bottom))}#stagebox{height:58vh;height:58svh;flex:none}#dock{order:1}#side{order:2;overflow:visible;border-left:0;border-top:1px solid var(--line)}#exp{position:static}
  #tr,#prog{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}#prog{background:#2c2415;border:0;border-top:2px solid var(--acc);border-radius:0;padding-top:12px}#pp{font-size:34px}
- #play,#stop,#mp4{min-height:44px}.busy #tr{visibility:hidden}.busy #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+ #play,#stop,#mp4{min-height:44px}input[type=text],input[type=number],input[type=date],select{font-size:16px}#per input{width:146px}.busy #tr{visibility:hidden}.busy #app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
 </style></head><body>
 <div id="start"><div>
@@ -79,18 +80,19 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
   <section><h2>Video</h2>
    <div class="f"><span id="lp">Made for</span><div class="seg" id="pre" role="group" aria-labelledby="lp"><button data-a="9:16" data-l="30">Reels, Status</button><button data-a="16:9" data-l="60">YouTube</button></div></div>
    <div class="f"><span id="la">Shape</span><div class="seg" id="asp" role="group" aria-labelledby="la"><button data-v="9:16">9:16</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="16:9">16:9</button></div></div>
-   <div class="f r"><label for="len">Length</label><input type="range" id="len" min="10" max="600" step="5"><output id="leno"></output></div>
-   <div class="f r"><label for="hold">Stop time</label><input type="range" id="hold" min="0" max="5" step="0.1" title="How long to stay at each destination"><output id="holdo"></output></div>
+   <div class="f r"><label for="len">Length <small>sec</small></label><input type="range" id="len" min="10" max="600" step="5"><input type="number" id="lenn" min="10" max="600" step="1" inputmode="decimal" aria-label="Length in seconds"></div>
+   <div class="f r"><label for="hold">Stop at each place <small>sec</small></label><input type="range" id="hold" min="0" max="5" step="0.1" title="How long to stay at each destination"><input type="number" id="holdn" min="0" max="5" step="0.1" inputmode="decimal" aria-label="Stop at each place, in seconds"></div>
    <div class="f"><label for="res">Quality</label><select id="res"><option value="720">720p, fastest</option><option value="1080">1080p</option><option value="2160">4K, slow</option></select></div>
    <div class="f"><label for="title">Title</label><input type="text" id="title" maxlength="60"></div>
    <label class="c"><input type="checkbox" id="intro">Open from space</label><label class="c"><input type="checkbox" id="outro">End with totals</label></section>
   <section><h2>Music</h2><div style="display:flex;gap:8px"><button id="addmus">Add music</button><button id="delmus" hidden>Remove</button></div><p class="hint" id="musn" role="status" style="overflow-wrap:anywhere"></p>
-   <div class="f r" id="volrow" hidden><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" step="5"><output id="volo"></output></div></section>
+   <div class="f r" id="volrow" hidden><label for="vol">Volume <small>%</small></label><input type="range" id="vol" min="0" max="100" step="5"><input type="number" id="voln" min="0" max="100" step="1" inputmode="decimal" aria-label="Volume in percent"></div></section>
   <section><h2>Map</h2>
    <div class="f"><label for="cam">Camera</label><select id="cam"><option value="follow">Follow the route</option><option value="north">Follow, north up</option><option value="overview">Whole area</option></select></div>
-   <div class="f r"><label for="zoom">Zoom</label><input type="range" id="zoom" min="-3" max="4" step="0.25"><output id="zoomo"></output></div>
-   <div class="f r"><label for="tilt">Tilt</label><input type="range" id="tilt" min="0" max="70" step="5"><output id="tilto"></output></div>
-   <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="hyb">Satellite with labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
+   <div class="f"><label for="motion">Camera moves</label><select id="motion"><option value="0">Gentle</option><option value="1">Lively</option><option value="2">Dramatic</option></select></div>
+   <div class="f r"><label for="zoom">Zoom <small>0 = auto</small></label><input type="range" id="zoom" min="-3" max="4" step="0.25"><input type="number" id="zoomn" min="-3" max="4" step="0.05" inputmode="decimal" aria-label="Zoom, 0 is automatic"></div>
+   <div class="f r"><label for="tilt">Tilt <small>degrees</small></label><input type="range" id="tilt" min="0" max="70" step="5"><input type="number" id="tiltn" min="0" max="70" step="1" inputmode="decimal" aria-label="Tilt in degrees"></div>
+   <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="cit">Satellite, major cities</option><option value="hyb">Satellite, all labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
    <div class="f"><label for="col">Route colour</label><input type="color" id="col" style="width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--line);border-radius:6px"></div>
    <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
   <section id="plsec"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>
@@ -103,7 +105,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
  </div>
 </div>
 <div id="toast" role="status" hidden></div>
-<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.2.0</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
+<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.3.0</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
 <p>Turns your Google Maps Timeline into a 3D satellite flyover video. It runs in your browser and has no server of its own.</p>
 <p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view.</p>
 <h3>Open source</h3><p>Free and open source under the MIT licence.</p>
@@ -203,7 +205,7 @@ function drawIcon(x,mode,size,ang,col){const k=ICON[mode];if(!k)return false;x.s
 // ---------- maths ----------
 const R=Math.PI/180,DAY=864e5,HR=36e5;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,ss=u=>{u=cl(u);return u*u*(3-2*u)};
-const glide=u=>{const a=.32,v=1/(1-a);return u<a?v*u*u/(2*a):u>1-a?1-v*(1-u)*(1-u)/(2*a):v*(u-a/2)}; // slow start and stop, for the zoomed-in ends
+const glide=(u,a=.32)=>{const v=1/(1-a);return u<a?v*u*u/(2*a):u>1-a?1-v*(1-u)*(1-u)/(2*a):v*(u-a/2)}; // slow start and stop, for the zoomed-in ends
 const trap=u=>{const a=.12,v=1/(1-a);return u<a?v*u*u/(2*a):u>1-a?1-v*(1-u)*(1-u)/(2*a):v*(u-a/2)};
 function hav(a,b){const h=Math.sin((b.lat-a.lat)*R/2)**2+Math.cos(a.lat*R)*Math.cos(b.lat*R)*Math.sin((b.lon-a.lon)*R/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(h)))}
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -334,27 +336,31 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const stops=items.filter(l=>!l.link&&l.to).length,hd=stops?Math.min(o.hold,budget*.6/stops):0,holds=items.map(l=>!l.link&&l.to&&hd>.05?hd:0);
   const free=budget-holds.reduce((a,b)=>a+b,0),w=items.map(l=>l.km**.45*(l.link?.6:1)),W=w.reduce((a,b)=>a+b,0),mn=Math.min(1.8,free/items.length*.7);
   const g=Math.sqrt(o.LW*o.LH)*1.15,zf=km=>cl(Math.log2(g*78.2715*Math.cos(cl((bb[1]+bb[3])/2,-70,70)*R)/(8*km**.55)),3,14)+o.zoom;
-  const near2=km=>o.zfx?cl(Math.log2(km/12)*.42,.35,2):0; // how much closer the camera is at each end of a journey
+  const mo=o.motion||0,near2=km=>o.zfx?cl(Math.log2(km/12)*.42,.35,2)*[1,1.15,1.3][mo]:0; // how much closer the camera is at each end of a journey
   const nm=s=>s&&s.place.name||'',SC=[],all=fit(bb,o.LW,o.LH*(o.LW>o.LH?.72:.6),.8);all[1]+=(o.LW>o.LH?.1:.04)*360/2**all[2]*o.LH/512*Math.cos(all[1]*R);
   if(o.intro)SC.push({k:'intro',d:dI,to:legs[0].P[0]});
   items.forEach((l,i)=>{const a=nm(l.from),b=nm(l.to);
     SC.push({k:'leg',cut:!!l.cut,kmc:l.cut?0:l.km,d:mn+(free-mn*items.length)*w[i]/W,P:l.P,km:l.km,z:zf(l.km),dz:near2(l.km),dash:!!l.dash,name:legTitle(l),l});
     if(holds[i])SC.push({k:'hold',leg:SC.at(-1),d:holds[i],at:l.P.at(-1),z:zf(l.km)+(o.zfx?near2(l.km)*.7:.3),name:b||'Staying here',sub:span(l.to.t0,l.to.t1).replace(/ \d{4}/g,'')})});
   if(o.outro)SC.push({k:'outro',d:dO});
-  const cam=[],F=[],near=(b,r)=>{while(b-r>180)b-=360;while(b-r<-180)b+=360;return b};let B=0,base=0;const flat=o.cam!=='follow';
+  const cam=[],F=[],near=(b,r)=>{while(b-r>180)b-=360;while(b-r<-180)b+=360;return b};let B=0,base=0,turn=1;const flat=o.cam!=='follow',still=o.cam==='overview';
+  // livelier moves: the camera dips low at stops and rises on the way, leans through journeys, and circles while stopped
+  const dip=[0,14,24][mo],lean=[0,9,18][mo],spin=[4,14,26][mo],tip=v=>cl(v,0,68);
   SC.forEach((s,si)=>{const n=Math.max(2,Math.round(s.d*FPS));s.base=base;s.f0=F.length;const b0=B;
     for(let i=0;i<n;i++){const u=i/(n-1);let c,p=null,g=0;
-      if(s.k==='intro'){const e=ss((u-.12)/.88),m=ss(u*1.2),z=o.cam==='overview'?all:[s.to[0],s.to[1],zf(legs[0].km)+near2(legs[0].km)*.7];c=[lerp(z[0]-14,z[0],m),lerp(z[1]*.6,z[1],m),lerp(1.7,z[2],e),lerp(0,o.cam==='overview'?0:o.tilt*.8,ss((u-.55)/.45)),0]}
-      else if(s.k==='outro'){B=near(0,b0);c=[all[0],all[1],all[2]+.12*(1-u),Math.min(o.tilt,10),B]}
-      else if(s.k==='hold'){if(!flat)B=b0+u*s.d*4;c=[s.at[0],s.at[1],s.z,o.tilt,B]}
-      else{g=o.zfx?glide(u):trap(u);p=at(s.P,g);const z=s.z+s.dz*(.7-ss(u/.32)*ss((1-u)/.32));const v=8*s.km**.55*2**-o.zoom,w=cl(v*.33/s.km,.02,.3),h=at(s.P,g+w*.18);
-        if(!flat)B=near(brg(at(s.P,g-w*.4),at(s.P,g+w)),B);c=[h[0],h[1],z,o.tilt,B]}
-      if(o.cam==='overview'&&s.k!=='intro'&&s.k!=='outro')c=[all[0],all[1],all[2]+o.zoom,Math.min(o.tilt,35),0];
+      if(s.k==='intro'){const e=ss((u-.12)/.88),m=ss(u*1.2),z=still?all:[s.to[0],s.to[1],zf(legs[0].km)+near2(legs[0].km)*.7];c=[lerp(z[0]-[14,45,80][mo],z[0],m),lerp(z[1]*.6,z[1],m),lerp(1.7,z[2],e),lerp(0,still?0:tip(o.tilt+dip),ss((u-.5)/.5)),still?0:[0,-20,-50][mo]*(1-ss(u))]}
+      else if(s.k==='outro'){B=near(0,b0);// pull back from the last place: the map slides in step with the zoom, so it never rushes
+        const e=ss(u*1.7),a=s.start??=cam.at(-1)||[...all,0,0],z=lerp(a[2],all[2],e),k=Math.abs(all[2]-a[2])<.05?e:(2**-z-2**-a[2])/(2**-all[2]-2**-a[2]);
+        c=[lerp(a[0],all[0],k),lerp(a[1],all[1],k),z+.06*(1-u),lerp(a[3],Math.min(o.tilt,10),e),B+(still?0:[0,-8,-20][mo]*Math.sin(Math.PI*cl(u*1.7)))]}
+      else if(s.k==='hold'){if(!flat)B=b0+turn*u*s.d*spin;const sway=flat&&mo===2?Math.sin(Math.PI*u)*Math.min(20,s.d*9)*turn:0;c=[s.at[0],s.at[1],s.z+[0,.12,.22][mo]*Math.sin(Math.PI*u),tip(o.tilt+dip),B+sway]}
+      else{if(!i)turn=-turn;g=o.zfx?glide(u,[.32,.38,.42][mo]):trap(u);const q=[.32,.27,.25][mo],far=ss(u/q)*ss((1-u)/q);p=at(s.P,g);const z=s.z+s.dz*(.7-far*[1,1.12,1.25][mo]);const v=8*s.km**.55*2**-o.zoom,w=cl(v*.33/s.km,.02,.3),h=at(s.P,g+w*.18);
+        if(!flat)B=near(brg(at(s.P,g-w*.4),at(s.P,g+w)),B);c=[h[0],h[1],z,tip(o.tilt+dip*(1-1.5*far)),B+(flat?(mo===2?Math.sin(Math.PI*u)*16*turn:0):Math.sin(2*Math.PI*u)*lean*turn)]}
+      if(still&&s.k!=='intro'&&s.k!=='outro')c=[all[0],all[1],all[2]+o.zoom,Math.min(o.tilt,35),0];
       cam.push(c);F.push({s,si,u,p,g})}
     if(s.k==='leg')base+=s.kmc});
   const sm=(j,sig)=>{const r=Math.ceil(sig*3),k=[];let t=0;for(let i=-r;i<=r;i++){k.push(Math.exp(-.5*(i/sig)**2));t+=k.at(-1)}
     return cam.map((_,i)=>{let v=0;for(let m=-r;m<=r;m++)v+=k[m+r]*cam[cl(i+m,0,cam.length-1)][j];return v/t})};
-  const S=[sm(0,11),sm(1,11),sm(2,18),sm(3,18),sm(4,24)];F.forEach((f,i)=>f.c=S.map(a=>a[i]));
+  const S=[sm(0,11),sm(1,11),sm(2,[18,15,13][mo]),sm(3,[18,15,13][mo]),sm(4,[24,21,18][mo])];F.forEach((f,i)=>f.c=S.map(a=>a[i]));
   const seen=new Map();for(const l of legs)for(const s of[l.from,l.to])if(s&&s.place.name&&!(o.hide&&s.home)&&s.t1-s.t0>6*HR)seen.set(s.place,1);
   const modes={};for(const l of items)for(const m in l.modes)modes[m]=(modes[m]||0)+l.modes[m];
   return{SC,F,legs,items,every,total:every.length,km:base,dur:F.length/FPS,marks:[...seen.keys()],modes:Object.entries(modes).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3)}}
@@ -377,7 +383,7 @@ const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
 function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',zoom:0,tilt:55,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};
@@ -421,7 +427,7 @@ function makeMap(){
   let errs=0;map.on('error',()=>{if(++errs===6)$('err').textContent='Some map pictures are not loading. Check your internet connection.'});
   map.once('load',()=>{look();replan();window.READY=true})}
 function look(){const v=(l,on)=>map.setLayoutProperty(l,'visibility',on?'visible':'none');
-  v('sat',O.base==='sat'||O.base==='hyb');v('lab',O.base==='hyb');v('str',O.base==='str');v('dark',O.base==='dark');
+  v('sat',['sat','cit','hyb'].includes(O.base));v('lab',O.base==='hyb');v('str',O.base==='str');v('dark',O.base==='dark');
   for(const l of['done','doned','glow','cur','curd'])map.setPaintProperty(l,'line-color',O.col);
   map.setTerrain(O.ter?{source:'dem',exaggeration:1.5}:null);elev=null}
 function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.min(b.width/LW(),b.height/LH())*.96,s=$('stage').style;
@@ -430,11 +436,15 @@ function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.m
   if(!ratio){const c=$('ov');c.width=Math.round(LW()*pr);c.height=Math.round(LH()*pr)}}
 const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
 let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)return;
-  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
+  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
   {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
   const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
   if(!ok){note(ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
   note('');$('seek').max=V.F.length-1;show(Math.round(f*V.F.length))},60)}
+
+// ---------- major cities (100,000 people or more) ----------
+let CITY=null;function majorCities(){if(CITY)return CITY;const a=PLACES.filter(p=>p[3]>=100).sort((p,q)=>q[3]-p[3]).map(p=>({name:p[0],lon:p[1],lat:p[2]}));
+  a.forEach((t,i)=>{let b=9e3;for(let j=0;j<i;j++){if(Math.abs(a[j].lat-t.lat)*111>b)continue;const d=hav(a[j],t);if(d<b)b=d}t.room=b});return CITY=a} // room: km to the nearest bigger city
 
 // ---------- drawing one frame ----------
 function groundAt(c){if(!O.ter||!map.terrain)return 0;try{const L=new maplibregl.LngLat(c[0],c[1]),t=map.terrain,e=t.getElevationForLngLatZoom?t.getElevationForLngLatZoom(L,Math.min(12,Math.max(0,Math.floor(c[2])))):t.getElevationForLngLat(L,map.transform);return isFinite(e)?Math.max(0,e):null}catch{return null}}
@@ -451,6 +461,11 @@ function paint(cv,i,full){
   const T=f.u*s.d,nx=V.SC[f.si+1],brief=q=>q&&q.k==='hold'&&q.d<1.2;let cs=s,cp=f.p,cg=f.g;if(brief(s)){cs=s.leg;cp=cs.P.at(-1);cg=1}
   const mode=cp?modeAt(cs.l,cp[2]):s.k==='hold'?modeAt(s.leg.l,s.leg.P.at(-1)[2]):'',fade=Math.min(ss(T/.4),ss((s.d-T)/.3)),pad=(port?46:54)*U,bot=H-(port?H*.13:44*U);
   x.shadowColor='rgba(0,0,0,.85)';
+  if(O.base==='cit'&&c[2]>3.2){ // larger towns first: each needs room from any bigger one, so names fade in as the camera comes closer
+    const kmW=W*78.2715*Math.cos(c[1]*R)/2**c[2],need=kmW*(port?.24:.13),reach=kmW*(.75+c[3]/50),vis=s.k==='intro'?1:ss(1);
+    for(const t of majorCities()){if(t.room<need*.8)continue;const d=hav(t,{lon:c[0],lat:c[1]});if(d>reach||(O.marks&&V.marks.some(m=>m.name&&hav(m,t)<Math.max(15,need*.6))))continue;
+      const o=map.project([t.lon,t.lat]);if(o.x<20||o.x>W-20||o.y<H*.1||o.y>bot-110*U)continue;
+      x.globalAlpha=.92*vis*cl((t.room-need*.8)/(need*.4))*cl((o.y-H*.1)/60)*cl((reach-d)/(reach*.15));x.shadowBlur=5*k;x.fillStyle='#fff';x.beginPath();x.arc(o.x,o.y,3*U,0,7);x.fill();const left=o.x>W*.8;tx(t.name,o.x+(left?-8:8)*U,o.y+6*U,17*U,500,'#fff',left?'right':'left')}}
   if(O.marks){const vis=s.k==='intro'?ss((f.u-.8)/.2):1,rad=230*2**(9-c[2])*(W/1280+.4);
     if(vis)for(const m of V.marks){if(!m.name||hav(m,{lon:c[0],lat:c[1]})>rad)continue;const o=map.project([m.lon,m.lat]);if(o.x<0||o.x>W||o.y<H*.13||o.y>bot-120*U)continue;
       x.globalAlpha=vis*cl((o.y-H*.13)/50);x.shadowBlur=6*k;x.beginPath();x.arc(o.x,o.y,5*U,0,7);x.fillStyle='#fff';x.fill();const mv=f.p||(s.k==='hold'?s.leg.P.at(-1):null),mo=mv&&map.project([mv[0],mv[1]]),off=mo&&Math.hypot(mo.x-o.x,mo.y-o.y)<34*U?32:12,left=o.x>W*.72;tx(m.name,o.x+(left?-off:off)*U,o.y-8*U,21*U,600,'#fff',left?'right':'left')}}
@@ -474,7 +489,7 @@ function paint(cv,i,full){
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
-  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${O.base==='sat'||O.base==='hyb'?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
+  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
   x.globalAlpha=1;x.shadowBlur=0;const n=V.F.length,b=Math.max(1-i/12,1-(n-1-i)/18);if(b>0&&full){x.fillStyle=`rgba(0,0,0,${cl(b)})`;x.fillRect(0,0,W,H)}}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function show(i){frame=cl(i,0,V.F.length-1);pose(frame);$('seek').value=frame;$('clock').textContent=`${mmss(frame/FPS)} / ${mmss(V.dur)}`}
@@ -534,8 +549,12 @@ function drawPlaces(){const el=$('places');if(el.contains(document.activeElement
 
 // ---------- settings ----------
 function syncUI(){$('pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===O.asp&&+b.dataset.l===+O.len));for(const k in O){const e=$(k);if(k==='asp')e.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===O.asp));else if(e.type==='checkbox')e.checked=O[k];else e.value=O[k]}
-  $('leno').textContent=O.len<60?O.len+' s':mmss(O.len);$('holdo').textContent=O.hold+' s';$('volo').textContent=O.vol+'%';$('zoomo').textContent=+O.zoom===0?'Auto':(O.zoom>0?'+':'')+O.zoom;$('tilto').textContent=O.tilt+'°'}
-for(const k of['len','hold','vol','res','title','intro','outro','cam','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
+  for(const k of NUM){const n=$(k+'n');if(document.activeElement!==n)n.value=O[k]}}
+// the number beside each slider can be typed; it is used as soon as it is within the limits
+const NUM=['len','hold','vol','zoom','tilt'];for(const k of NUM){const n=$(k+'n'),e=$(k),use=v=>{if(v===+O[k])return;O[k]=v;syncUI();if(k==='vol')AU.volume=v/100;else{setPlay(false);replan(true)}};
+  n.oninput=()=>{const v=n.valueAsNumber;if(isFinite(v)&&v>=+n.min&&v<=+n.max)use(v)};
+  n.onblur=()=>{const v=n.valueAsNumber;if(isFinite(v))use(Math.round(cl(v,+n.min,+n.max)*100)/100);n.value=O[k]};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
+for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
   if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};

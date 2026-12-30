@@ -15,7 +15,8 @@ The trip in the picture is made up. Press **Try a sample trip** to open it.
 - **Finds your trips** and names the towns on them. Or choose a year, month or any dates on the chart.
 - **You choose what goes in.** Combine trips, add another period, and take single journeys out or keep them in.
 - **Reels, Status and YouTube** shapes: 9:16, 4:5, 1:1 and 16:9, up to 4K, from 10 seconds to 10 minutes.
-- **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Zoom, tilt, map style and stop time can be changed.
+- **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Choose gentle, lively or dramatic moves, and set the zoom, tilt and time at each place.
+- **Map styles**: satellite, with only major cities, with all labels, streets or dark.
 - **Vehicle icons**, if you switch them on, for car, bus, train, flight, motorcycle, cycling, walking and boat.
 - **Gaps are joined.** A dotted line shows where no route was recorded.
 - **Your own music**, looped or cut to fit, with a fade at the end.

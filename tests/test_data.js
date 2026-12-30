@@ -9,14 +9,21 @@ same(read('Records.json',JSON.stringify({locations:[{latitudeE7:286000000,longit
 same(read('2021_MAY.json',JSON.stringify({timelineObjects:[{activitySegment:{startLocation:{latitudeE7:286000000,longitudeE7:772000000},endLocation:{latitudeE7:287000000,longitudeE7:773000000},duration:{startTimestamp:'2021-05-01T00:00:00Z',endTimestamp:'2021-05-01T01:00:00Z'},activityType:'IN_TRAIN',distance:9000}}]})));
 same(read('a.csv','Time,Latitude,Longitude\n2024-01-01T10:00:00+05:30,28.6,77.2\n'));
 assert.throws(()=>read('x.json','{"a":1}'));
+const W=[0,0,0],Q=[0,0,0];
 // the sample trip, at many lengths and stop times
 const o=read('sample.json',T.sampleTrip()),M=T.analyse(o.pts,o.acts);assert.equal(M.trips.length,1);
-for(const len of[10,14,30,60,180,600])for(const hold of[0,.5,3,10])for(const cam of['follow','north','overview'])for(const hide of[true,false]){
-  const v=T.plan(M,{ranges:[{a:M.t0,b:M.t1+1}],len,hold,LW:720,LH:1280,cam,zoom:0,tilt:55,intro:true,outro:true,hide,zfx:true}),id=JSON.stringify({len,hold,cam,hide});
+for(const len of[10,14,30,60,180,600])for(const hold of[0,.5,3,10])for(const cam of['follow','north','overview'])for(const hide of[true,false])for(const motion of[0,1,2]){
+  const v=T.plan(M,{ranges:[{a:M.t0,b:M.t1+1}],len,hold,LW:720,LH:1280,cam,motion,zoom:0,tilt:35,intro:true,outro:true,hide,zfx:true}),id=JSON.stringify({len,hold,cam,hide,motion});
   assert(Math.abs(v.dur-len)<.6,id+' lasts '+v.dur);assert(v.F.every(f=>f.c.every(isFinite)),id);
+  assert(v.F.every(f=>f.c[3]>=0&&f.c[3]<=70),id+' tilt');
+  // north stays up except in dramatic moves, and no frame moves or turns too far
+  if(cam==='north'&&motion<2)assert(v.F.every(f=>f.s.k==='intro'||f.s.k==='outro'||Math.abs(f.c[4])<6),id+' north');
+  let slide=0,spin=0;for(let i=1;i<v.F.length;i++){const a=v.F[i-1],b=v.F[i];spin=Math.max(spin,Math.abs(b.c[4]-a.c[4]));if(a.s.k!=='intro')slide=Math.max(slide,T.hav({lon:a.c[0],lat:a.c[1]},{lon:b.c[0],lat:b.c[1]})/(Math.sqrt(720*1280)*78.27*Math.cos(b.c[1]*Math.PI/180)/2**b.c[2]))}
+  W[motion]=Math.max(W[motion],len>=30?slide:0);Q[motion]=Math.max(Q[motion],len>=30?spin:0);
   let last=null,jump=0;for(const f of v.F){if(!f.p)continue;if(last)jump=Math.max(jump,last.si===f.si?0:T.hav({lon:last.p[0],lat:last.p[1]},{lon:f.p[0],lat:f.p[1]}));last=f}
   assert(jump<=5.1,id+' jumps '+jump.toFixed(1)+' km between journeys');
   if(hide){const h=M.homeAt(M.t0);for(const l of v.legs)if(l.P.length)for(const q of[l.p[0],l.p.at(-1)])assert(T.hav(h,q)>1.99,id+' shows home')}}
+console.log('fastest slide, % of view per frame:',W.map(v=>(v*100).toFixed(1)).join(' / '),' fastest turn, degrees per frame:',Q.map(v=>v.toFixed(2)).join(' / '));assert(W[2]<.08&&Q[2]<6);
 // choosing: ranges join and split, journeys can be taken out or kept in
 assert.deepEqual(T.mergeRanges([{a:5,b:8},{a:1,b:3},{a:2,b:5}]),[{a:1,b:8}]);assert.deepEqual(T.cutRange([{a:0,b:10}],{a:3,b:5}),[{a:0,b:3},{a:5,b:10}]);assert.deepEqual(T.cutRange([{a:3,b:5}],{a:3,b:5}),[]);
 const P=(x={})=>T.plan(M,{ranges:[{a:M.t0,b:M.t1+1}],len:60,hold:.5,LW:720,LH:1280,cam:'north',zoom:0,tilt:55,intro:true,outro:true,hide:true,zfx:true,...x}),leg=n=>M.legs.find(l=>T.legTitle(l)===n);

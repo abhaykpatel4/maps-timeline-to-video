@@ -1,5 +1,14 @@
 # What changed
 
+## 1.3.0
+
+- **Camera moves:** Gentle, Lively (used at first) or Dramatic. The camera dips low at stops, rises on the way, leans through journeys and circles while stopped. With north up, the map only turns in Dramatic.
+- **New ending:** the camera pulls back from the last place to the whole route.
+- **Satellite with major cities:** names of cities of 100,000 people or more, with smaller ones fading in as the camera comes closer.
+- **Type exact numbers** beside the sliders for length, stops, zoom, tilt and volume.
+- "Stop time" is now called "Stop at each place".
+- Tilt starts at 35 degrees instead of 55.
+
 ## 1.2.0
 
 - **On phones, the play bar stays at the bottom of the screen** while you change settings. Pressing Play brings the preview back into view.
