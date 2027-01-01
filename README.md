@@ -14,7 +14,7 @@ The trip in the picture is made up. Press **Try a sample trip** to open it.
 
 - **Finds your trips** and names the towns on them. Or choose a year, month or any dates on the chart.
 - **You choose what goes in.** Combine trips, add another period, and take single journeys out or keep them in.
-- **Plan a trip.** Add places by name, on the map or by coordinates, set the nights and how you travel, and watch it as a video before you go. Car, bus, motorcycle, cycling and walking follow real roads.
+- **Plan a trip.** Add places by name, on the map or by coordinates, set the nights and how you travel, and watch it as a video before you go. Car, bus, motorcycle, cycling and walking follow real roads. Add notes to each stop, and save or open plans as a file or a CSV spreadsheet.
 - **Reels, Status and YouTube** shapes: 9:16, 4:5, 1:1 and 16:9, up to 4K, from 10 seconds to 10 minutes.
 - **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Choose gentle, lively or dramatic moves, and set the zoom, tilt and time at each place.
 - **Map styles**: satellite, with only major cities, with all labels, streets or dark.

@@ -121,7 +121,8 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const off=o.off||new Set(),pin=o.pin||new Set(),picked=l=>inRanges(o.ranges,l)&&!off.has(l.t0);let legs=M.legs.filter(picked);const rest=M.legs.filter(l=>!picked(l));
   legs=legs.map(l=>{const p=o.hide?trimHome(l,M,2):l.p;let km=0;for(let i=1;i<p.length;i++)km+=hav(p[i-1],p[i]);return{...l,p,km}}).filter(l=>l.p.length>1&&l.km>1);
   if(!legs.length)return null;const every=legs.slice();
-  const dI=cl(o.len*.11,3,5),dO=cl(o.len*.13,3.8,5.5),dS=o.intro&&o.cam!=='overview'?Math.min(Math.max(1.5,o.hold),(o.len-dI-dO)*.25):0,io=(o.intro?dI:0)+dS+(o.outro?dO:0),budget=Math.max(o.len-io,2.5);
+  const noteTime=s=>o.notes&&s?.note?cl(1.5+s.note.length/28,2.2,5):0; // long enough to read
+  const dI=cl(o.len*.11,3,5),dO=cl(o.len*.13,3.8,5.5),dS=o.intro&&o.cam!=='overview'?Math.min(Math.max(1.5,o.hold,noteTime(legs.reduce((a,b)=>b.t0<a.t0?b:a).from)),(o.len-dI-dO)*.25):0,io=(o.intro?dI:0)+dS+(o.outro?dO:0),budget=Math.max(o.len-io,2.5);
   const pinned=legs.filter(l=>pin.has(l.t0)).length,byKm=legs.slice().sort((a,b)=>pin.has(b.t0)-pin.has(a.t0)||b.km-a.km),byT=(a,b)=>a.t0-b.t0,sorted=legs.slice().sort(byT);let items;
   for(let n=Math.min(byKm.length,Math.max(1,pinned,Math.floor(budget/2.6)));n>0;n-=Math.max(1,Math.floor(n*.04))){ // fewer journeys until they and their connections fit
     legs=byKm.slice(0,n).sort(byT);items=connect(legs,sorted,rest);if(n<=Math.max(1,pinned)||items.length*2.1+legs.length*o.hold<=budget)break}
@@ -129,17 +130,18 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const actsOf=l=>l.cut?[]:M.acts.filter(a=>a.mode&&a.t1>l.p[0].t&&a.t0<l.p.at(-1).t&&a.km>Math.max(1,l.km*.04));
   const bb=[180,90,-180,-90];for(const l of items){l.P=resample(l.p);if(!l.link){let h=0;for(let i=1;i<l.p.length;i++)h=Math.max(h,hav(l.p[i-1],l.p[i]));l.dash=h>30&&h>l.km*.6}l.acts=actsOf(l);if(l.link){const m={};for(const a of l.acts)m[a.mode]=(m[a.mode]||0)+a.km;l.modes=m;l.mode=Object.keys(m).sort((a,b)=>m[b]-m[a])[0]||''}
     for(const q of l.P){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])}}
-  const stops=items.filter(l=>!l.link&&l.to).length,hd=stops?Math.min(o.hold,budget*.6/stops):0,holds=items.map(l=>!l.link&&l.to&&hd>.05?hd:0);
+  const stops=items.filter(l=>!l.link&&l.to).length,hd=stops?Math.min(o.hold,budget*.6/stops):0,holds=items.map(l=>!l.link&&l.to?Math.max(hd>.05?hd:0,noteTime(l.to)):0);
+  {const t=holds.reduce((a,b)=>a+b,0),mx=Math.max(budget*.6,hd*stops);if(t>mx)holds.forEach((h,i)=>holds[i]=h*mx/t)}
   const free=budget-holds.reduce((a,b)=>a+b,0),w=items.map(l=>l.km**.45*(l.link?.6:1)),W=w.reduce((a,b)=>a+b,0),mn=Math.min(1.8,free/items.length*.7);
   const g=Math.sqrt(o.LW*o.LH)*1.15,zf=km=>cl(Math.log2(g*78.2715*Math.cos(cl((bb[1]+bb[3])/2,-70,70)*R)/(8*km**.55)),3,14)+o.zoom;
   const mo=o.motion||0,near2=km=>o.zfx?cl(Math.log2(km/12)*.42,.35,2)*[1,1.15,1.3][mo]:0; // how much closer the camera is at each end of a journey
   const nm=s=>s&&s.place.name||'',SC=[],all=fit(bb,o.LW,o.LH*(o.LW>o.LH?.72:.6),.8);all[1]+=(o.LW>o.LH?.1:.04)*360/2**all[2]*o.LH/512*Math.cos(all[1]*R);
   if(o.intro)SC.push({k:'intro',d:dI,to:legs[0].P[0]});
   if(dS){const l=legs[0],q=l.P[0],nx=at(l.P,.1); // land on the first place and wait before setting off
-    SC.push({k:'hold',first:true,d:dS,at:q,face:brg(q,nx),z:zf(l.km)+near2(l.km)*.7,name:nm(l.from)||'Starting point',sub:span(l.p[0].t,l.p[0].t),leg:{P:[q,q],l,km:0,kmc:0,base:0,name:''}})}
+    SC.push({k:'hold',first:true,d:dS,at:q,face:brg(q,nx),z:zf(l.km)+near2(l.km)*.7,note:o.notes&&l.from?.note||'',name:nm(l.from)||'Starting point',sub:span(l.p[0].t,l.p[0].t),leg:{P:[q,q],l,km:0,kmc:0,base:0,name:''}})}
   items.forEach((l,i)=>{const a=nm(l.from),b=nm(l.to);
     SC.push({k:'leg',cut:!!l.cut,kmc:l.cut?0:l.km,d:mn+(free-mn*items.length)*w[i]/W,P:l.P,km:l.km,z:zf(l.km),dz:near2(l.km),dash:!!l.dash,name:legTitle(l),l});
-    if(holds[i])SC.push({k:'hold',leg:SC.at(-1),d:holds[i],at:l.P.at(-1),z:zf(l.km)+(o.zfx?near2(l.km)*.7:.3),name:b||'Staying here',sub:span(l.to.t0,l.to.t1).replace(/ \d{4}/g,'')})});
+    if(holds[i])SC.push({k:'hold',leg:SC.at(-1),d:holds[i],at:l.P.at(-1),z:zf(l.km)+(o.zfx?near2(l.km)*.7:.3),note:o.notes&&l.to.note||'',name:b||'Staying here',sub:span(l.to.t0,l.to.t1).replace(/ \d{4}/g,'')})});
   if(o.outro)SC.push({k:'outro',d:dO});
   const cam=[],F=[],near=(b,r)=>{while(b-r>180)b-=360;while(b-r<-180)b+=360;return b};let B=0,base=0,turn=1;const flat=o.cam!=='follow',still=o.cam==='overview';
   // livelier moves: the camera dips low at stops and rises on the way, leans through journeys, and circles while stopped

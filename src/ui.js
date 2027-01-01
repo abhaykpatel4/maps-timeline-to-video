@@ -6,7 +6,7 @@ function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];
 let PL=null,picking=false,dirty=false; // the planned trip, choosing on the map, and unsaved changes to the plan
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'cit',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'cit',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true,notes:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};
@@ -16,7 +16,7 @@ const say=(m,ok)=>{$('msg').textContent=m;$('msg').className=ok?'ok':''};
 async function load(files){
   files=[...files].filter(f=>/\.(json|gpx|kml|csv)$/i.test(f.name)&&!/^(settings|tombstones|package|tsconfig)/i.test(f.name));
   if(!files.length){say('No Timeline, GPX, KML or CSV file was found there.');return}
-  if(files.length===1&&files[0].size<2e6&&/\.json$/i.test(files[0].name))try{const p=readPlan(JSON.parse(await files[0].text()));if(p){openPlanner(p);return}}catch{}
+  if(files.length===1&&files[0].size<2e6&&/\.(json|csv)$/i.test(files[0].name)){const p=await planFromFile(files[0]);if(p?.stops.length){usePlan(p);return}}
   const out={pts:[],acts:[]},bad=[];
   for(const f of files){say(`Reading ${f.name}…`,1);await new Promise(r=>setTimeout(r,20));
     try{if(f.size>5e8)throw Error('it is larger than 500 MB, which browsers cannot open');parseText(f.name,await f.text(),out)}catch(e){bad.push(`${f.name}: ${e instanceof SyntaxError?'it is not valid JSON':e.message}`)}}
@@ -61,15 +61,18 @@ function sizeStage(ratio){const b=$('stagebox').getBoundingClientRect(),k=Math.m
   if(!ratio){const c=$('ov');c.width=Math.round(LW()*pr);c.height=Math.round(LH()*pr)}}
 const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
 let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)return;
-  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
+  const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,notes:!!M.plan&&O.notes,LW:LW(),LH:LH()});
   {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
   const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
   if(!ok){note(picking?'':M.plan?'Add two or more places to see the route.':ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
-  $('seek').max=V.F.length-1;if(picking){drawPick();return}note('');show(Math.round(f*V.F.length))},60)}
+  $('notehint').hidden=!V.SC.some(s=>s.note&&s.d<1.2);$('seek').max=V.F.length-1;if(picking){drawPick();return}note('');show(Math.round(f*V.F.length))},60)}
 
 // ---------- major cities (100,000 people or more) ----------
 let CITY=null;function majorCities(){if(CITY)return CITY;const a=PLACES.filter(p=>p[3]>=100).sort((p,q)=>q[3]-p[3]).map(p=>({name:p[0],lon:p[1],lat:p[2]}));
   a.forEach((t,i)=>{let b=9e3;for(let j=0;j<i;j++){if(Math.abs(a[j].lat-t.lat)*111>b)continue;const d=hav(a[j],t);if(d<b)b=d}t.room=b});return CITY=a} // room: km to the nearest bigger city
+
+function wrap(x,t,sz,mw,max){x.font=`400 ${sz}px ${F1}`;const o=[];for(const par of t.split(/\n+/)){let l='';for(const w of par.trim().split(/\s+/)){const n=l?l+' '+w:w;if(l&&x.measureText(n).width>mw){o.push(l);l=w}else l=n}if(l)o.push(l)}
+  if(o.length>max){o.length=max;let l=o[max-1];while(l&&x.measureText(l+'…').width>mw)l=l.slice(0,-1);o[max-1]=l+'…'}return o}
 
 // ---------- drawing one frame ----------
 function groundAt(c){if(!O.ter||!map.terrain)return 0;try{const L=new maplibregl.LngLat(c[0],c[1]),t=map.terrain,e=t.getElevationForLngLatZoom?t.getElevationForLngLatZoom(L,Math.min(12,Math.max(0,Math.floor(c[2])))):t.getElevationForLngLat(L,map.transform);return isFinite(e)?Math.max(0,e):null}catch{return null}}
@@ -103,7 +106,7 @@ function paint(cv,i,full){
     x.globalAlpha=1;x.beginPath();x.arc(o.x,o.y,r*U,0,7);x.fillStyle='#fff';x.fill();
     if(big){x.lineWidth=3*U;x.stroke();const n=at(ms.P,Math.min(1,mg+.02)),m=at(ms.P,Math.max(0,mg-.02)),a=map.project([m[0],m[1]]),b=map.project([n[0],n[1]]);x.save();x.translate(o.x,o.y);drawIcon(x,mode,27*U,Math.atan2(b.y-a.y,b.x-a.x),'#17202a');x.restore()}
     else{x.beginPath();x.arc(o.x,o.y,6.5*U,0,7);x.fillStyle=O.col;x.fill()}}
-  x.globalAlpha=1;x.shadowBlur=0;const gh=H-bot+190*U,g=x.createLinearGradient(0,H-gh,0,H);g.addColorStop(0,'rgba(3,7,14,0)');g.addColorStop(1,'rgba(3,7,14,.8)');x.fillStyle=g;x.fillRect(0,H-gh,W,gh);
+  x.globalAlpha=1;x.shadowBlur=0;const nl=s.k==='hold'&&s.note&&s.d>=1.2?wrap(x,s.note,25*U,(W-pad*2)*(port?1:.62),port?5:3):[],nh=nl.length?nl.length*33*U+8*U:0;const gh=H-bot+190*U+nh*1.5,g=x.createLinearGradient(0,H-gh,0,H);g.addColorStop(0,'rgba(3,7,14,0)');g.addColorStop(1,'rgba(3,7,14,.8)');x.fillStyle=g;x.fillRect(0,H-gh,W,gh);
   x.shadowBlur=8*k;const title=O.title.trim()||autoTitle;
   if(s.k==='intro'){x.globalAlpha=Math.min(ss((T-.15)/.6),ss((s.d*.74-T)/.5));tx(title,W/2,H/2+14*U,(port?64:76)*U,700,'#fff','center',W-pad*2);if(O.title.trim())tx(autoTitle,W/2,H/2+62*U,28*U,400,'#ffe0b0','center',W-pad*2)}
   else if(s.k==='outro'){const a=ss((T-.7)/.7),it=[[`${nf(V.km)} km`,'on this map'],...V.modes.map(m=>[`${nf(m[1])} km`,(m[0]==='Walking'||m[0]==='Running'||m[0]==='Cycling'?'':'by ')+m[0].toLowerCase()])],cols=port?Math.min(2,it.length):it.length,rows=Math.ceil(it.length/cols),h=(100+rows*98)*U,y0=port?H*.08:0;
@@ -111,7 +114,8 @@ function paint(cv,i,full){
     it.forEach((r,j)=>{const row=j/cols|0,inRow=Math.min(cols,it.length-row*cols),cw=(W-pad)/cols,X=W/2+(j%cols-(inRow-1)/2)*cw,Y=y0+(122+row*98)*U;x.globalAlpha=ss((T-1-j*.18)/.5);tx(r[0],X,Y,46*U,700,'#fff','center',cw*.9);tx(r[1],X,Y+30*U,21*U,400,'#dfe7f2','center')})}
   else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:s.first?'':`${nf(s.base)} km`;let sub=cs.sub||'';
     if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${M.plan?`Day ${planDay(M,cp[2])}  ·  ${dstr(cp[2])}`:`${dstr(cp[2])}, ${h}:${m}`}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
-    if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
+    const low=bot;if(nl.length)nl.forEach((t,i)=>tx(t,pad,low-nh+(i+1)*33*U+8*U,25*U,400,'#fff'));
+    if(cs.name){tx(cs.name,pad,bot-nh-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot-nh,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
   x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}${M.plan&&M.legs.some(l=>!l.est)?' · Roads: OpenStreetMap':''}`,W-14,H-12,12*U,400,'#fff','right');
@@ -179,7 +183,7 @@ function syncUI(){$('pre').querySelectorAll('button').forEach(b=>b.setAttribute(
 const NUM=['len','hold','vol','zoom','tilt'];for(const k of NUM){const n=$(k+'n'),e=$(k),use=v=>{if(v===+O[k])return;O[k]=v;syncUI();if(k==='vol')AU.volume=v/100;else{setPlay(false);replan(true)}};
   n.oninput=()=>{const v=n.valueAsNumber;if(isFinite(v)&&v>=+n.min&&v<=+n.max)use(v)};
   n.onblur=()=>{const v=n.valueAsNumber;if(isFinite(v))use(Math.round(cl(v,+n.min,+n.max)*100)/100);n.value=O[k]};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
-for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
+for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide','notes'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
   if(k==='base'||k==='col'||k==='ter'){if(picking)setPick(false);look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};

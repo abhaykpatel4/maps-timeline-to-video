@@ -17,7 +17,7 @@ function fetchRoutes(){for(let i=1;i<PL.stops.length;i++){const a=PL.stops[i-1],
       ROUTES.set(k,res);applyPlan();drawStops();if(picking)drawPick();await new Promise(r=>setTimeout(r,1100))})}}
 function planSummary(){const km=M.legs.reduce((s,l)=>s+l.km,0),h=M.legs.reduce((s,l)=>s+(l.t1-l.t0)/HR,0),n=M.legs.length?planDay(M,M.stays.at(-1).t0):0,wait=PL.stops.some((q,i)=>i&&BY[q.by].road&&ROUTES.get(routeKey(PL.stops[i-1],q,q.by))?.wait);
   $('plansum').textContent=M.legs.length?`${n} ${n===1?'day':'days'}, ${nf(km)} km, about ${hm(h)} travelling${wait?'. Finding roads…':''}`:'Add two or more places to see the route.';$('plansave').disabled=!PL.stops.length}
-function addStop(p){const s={name:p.name??(nearTown(p)||`Stop ${PL.stops.length+1}`),lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),nights:PL.stops.length?1:0,by:PL.stops.at(-1)?.by||'Car'};
+function addStop(p){const s={name:p.name??(nearTown(p)||`Stop ${PL.stops.length+1}`),lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),nights:PL.stops.length?1:0,by:PL.stops.at(-1)?.by||'Car',note:''};
   const l=PL.stops.at(-1);if(l&&hav(l,s)<1){toast('That is the same place as the last stop.',true);return}if(PL.stops.length>=60){toast('A plan can have up to 60 places.',true);return}PL.stops.push(s);changedPlan()}
 function drawStops(){const el=$('stops');const keep=document.activeElement?.dataset?.k;el.textContent='';
   PL.stops.forEach((s,i)=>{const li=document.createElement('li'),mk=(t,a={})=>{const e=document.createElement(t);for(const k in a)k in e?e[k]=a[k]:e.setAttribute(k,a[k]);return e};
@@ -28,7 +28,9 @@ function drawStops(){const el=$('stops');const keep=document.activeElement?.data
     n.onchange=()=>{s.name=n.value.trim()||nearTown(s)||`Stop ${i+1}`;changedPlan()};nt.onchange=()=>{s.nights=Math.round(cl(nt.valueAsNumber||0,0,365));changedPlan()};
     const act=(t,label,fn,dis)=>{const x=mk('button',{textContent:t,title:label,disabled:!!dis});x.setAttribute('aria-label',`${label}: ${s.name}`);x.onclick=fn;b.append(x)},swap=j=>{[PL.stops[i],PL.stops[j]]=[PL.stops[j],PL.stops[i]];changedPlan()};
     act('↑','Move up',()=>swap(i-1),!i);act('↓','Move down',()=>swap(i+1),i===PL.stops.length-1);act('✕','Remove',()=>{PL.stops.splice(i,1);changedPlan()});
-    const w=mk('label',{className:'nt'});w.append(nt,i===0||s.nights!==1?'nights':'night');row.append(mk('span',{className:'no',textContent:i+1}),n,w,b);li.append(row);el.append(li)});
+    const w=mk('label',{className:'nt'});w.append(nt,i===0||s.nights!==1?'nights':'night');row.append(mk('span',{className:'no',textContent:i+1}),n,w,b);li.append(row);
+    const ta=mk('textarea',{value:s.note||'',maxLength:300,rows:2,placeholder:'Hotel, things to see, bookings…',hidden:!s.note&&!s.open});ta.dataset.k='o'+i;ta.setAttribute('aria-label',`Notes for ${s.name}`);ta.onchange=()=>{s.note=ta.value.trim();s.open=false;changedPlan(!s.note)};
+    if(ta.hidden)act('Add note','Add a note',()=>{s.open=true;drawStops();el.querySelector(`[data-k=o${i}]`).focus()});li.append(ta);el.append(li)});
   if(keep)el.querySelector(`[data-k="${keep}"]`)?.focus();$('planback').hidden=PL.stops.length<2||hav(PL.stops[0],PL.stops.at(-1))<1;$('plandate').value=PL.start}
 // search by name, or paste coordinates
 function drawFound(){const q=$('planq').value,c=readCoords(q),list=c?[{...c,name:undefined,label:`${c.lat}, ${c.lon}`}]:findTowns(q),el=$('found');el.textContent='';
@@ -37,8 +39,18 @@ function drawFound(){const q=$('planq').value,c=readCoords(q),list=c?[{...c,name
 $('planq').oninput=drawFound;$('planq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('found').querySelector('button')?.click()}if(e.key==='ArrowDown'){e.preventDefault();$('found').querySelector('button')?.focus()}};
 $('found').onkeydown=e=>{const d={ArrowDown:'nextElementSibling',ArrowUp:'previousElementSibling'}[e.key];if(d){e.preventDefault();(document.activeElement[d]||$('planq')).focus()}};
 $('plandate').onchange=()=>{if($('plandate').value){PL.start=$('plandate').value;changedPlan()}};
-$('planback').onclick=()=>{const a=PL.stops[0];PL.stops.push({...a,nights:0,by:PL.stops.at(-1).by});changedPlan()};
-$('plansave').onclick=()=>{save(JSON.stringify({type:'trip-plan',version:1,title:O.title.trim(),start:PL.start,stops:PL.stops},null,1),`trip plan ${PL.start}.json`,'application/json');dirty=false};
+$('planback').onclick=()=>{const a=PL.stops[0];PL.stops.push({...a,nights:0,note:'',open:false,by:PL.stops.at(-1).by});changedPlan()};
+$('plansave').onclick=()=>{save(JSON.stringify({type:'trip-plan',version:1,title:O.title.trim(),start:PL.start,stops:PL.stops.map(({open,...s})=>s)},null,1),`trip plan ${PL.start}.json`,'application/json');dirty=false};
+$('plancsv').onclick=()=>{save(planCSV(PL,M),`trip plan ${PL.start}.csv`,'text/csv');dirty=false};
+// opening a saved plan, from the start page or while planning
+async function readText(f){const b=await f.arrayBuffer(),t=new TextDecoder().decode(b);return t.includes('\ufffd')?new TextDecoder('windows-1252').decode(b):t} // Excel may save in the older encoding
+async function planFromFile(f){const t=await readText(f);if(/\.csv$/i.test(f.name))return readPlanCSV(t);try{return readPlan(JSON.parse(t))}catch{return null}}
+function usePlan(p){const miss=p.missing?.length?`Not found, so left out: ${p.missing.slice(0,5).join(', ')}${p.missing.length>5?` and ${p.missing.length-5} more`:''}. Add coordinates for them, or choose them on the map.`:'';
+  if(!PL)openPlanner(p);else{PL=p;O.title=p.title||'';ranges=[];syncUI();applyPlan();drawStops();setPick(p.stops.length<2)}dirty=false;if(miss)toast(miss,true)}
+document.querySelectorAll('[data-openplan]').forEach(b=>b.onclick=()=>$('planfile').click());
+$('planfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const p=f.size<2e6&&await planFromFile(f),bad='That file is not a trip plan. Use a plan saved here, or a CSV with a Place column.';
+  if(!p||!p.stops.length){const m=p?.missing?.length?`None of these places were found: ${p.missing.slice(0,5).join(', ')}. Add Latitude and Longitude columns.`:bad;PL?toast(m,true):say(m);return}
+  if(dirty&&PL?.stops.length&&!confirm('Replace the current plan? Changes you have not saved will be lost.'))return;usePlan(p)};
 // choosing on the map: drag and zoom freely, tap to add
 function setPick(v){if(!map||!PL)return;picking=v;setPlay(false);document.body.classList.toggle('picking',v);$('planpick').textContent=v?'Done':'Choose on map';$('planpick').setAttribute('aria-pressed',v);
   for(const h of['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom'])map[h][v?'enable':'disable']();map.touchZoomRotate.disableRotation();

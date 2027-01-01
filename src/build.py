@@ -2,7 +2,7 @@
 import sys, urllib.parse
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-REPO, SITE, VERSION = 'https://github.com/abhaykpatel4/maps-timeline-to-video/', 'https://abhaykpatel4.github.io/maps-timeline-to-video/', '1.4.0'
+REPO, SITE, VERSION = 'https://github.com/abhaykpatel4/maps-timeline-to-video/', 'https://abhaykpatel4.github.io/maps-timeline-to-video/', '1.5.0'
 r = lambda f: (HERE / f).read_text('utf-8')
 safe = lambda s: s.replace('</script', '<\\/script')
 ICON = 'data:image/svg+xml,' + urllib.parse.quote(r('icon.svg').strip(), safe=" =:/'(),;")

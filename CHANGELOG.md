@@ -1,5 +1,11 @@
 # What changed
 
+## 1.5.0
+
+- **Notes** for each stop of a planned trip. They appear in the video while the camera is at the stop, which then waits long enough to read them. Can be switched off.
+- **Save as CSV**: the plan with dates, nights, travel, distances and notes, for Excel or Google Sheets.
+- **Open plan**: load a saved plan or any CSV with a Place column, from the start page or while planning. Towns without coordinates are looked up by name.
+
 ## 1.4.0
 
 - **Plan a trip.** Add places by name, by tapping the map or by coordinates. Set the start date, the nights in each place and how you travel between them, and change the order at any time.

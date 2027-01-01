@@ -46,5 +46,14 @@ for(const len of[10,30,600]){const v=Z.plan(pm,{ranges:[{a:pm.t0,b:pm.t1+1}],pin
 assert.deepEqual([3.98,4.02,.01,1,2.5].map(Z.hm),['4 h','4 h','5 min','1 h','2 h 30 min']);
 for(const n of[0,1])assert.equal(Z.planModel({start:'2027-03-05',stops:pl.stops.slice(0,n)},road).legs.length,0);
 assert.equal(Z.findTowns('mumb')[0].name,'Mumbai');assert.equal(Z.findTowns('goa').length>0,true);assert.deepEqual(Z.readCoords('15.04, 73.99'),{lat:15.04,lon:73.99});assert.equal(Z.readCoords('95, 10'),null);
-assert.equal(Z.readPlan({semanticSegments:[]}),null);assert.deepEqual(Z.readPlan(JSON.parse(JSON.stringify({type:'trip-plan',...pl}))).stops,pl.stops);assert.equal(Z.readPlan({type:'trip-plan',stops:[{lat:'x',lon:1},{lat:1,lon:2,by:'Rocket',nights:-4}]}).stops[0].by,'Car');
+assert.equal(Z.readPlan({semanticSegments:[]}),null);assert.deepEqual(Z.readPlan(JSON.parse(JSON.stringify({type:'trip-plan',...pl}))).stops,pl.stops.map(s=>({...s,note:''})));assert.equal(Z.readPlan({type:'trip-plan',stops:[{lat:'x',lon:1},{lat:1,lon:2,by:'Rocket',nights:-4}]}).stops[0].by,'Car');
+// notes and CSV
+const C=new Function('PLACES',src('data.js')+src('plan.js')+';return{planModel,plan,planCSV,readPlanCSV,anyDate,iso}')(JSON.parse(src('lib/places.json')));
+const np={start:'2027-03-05',title:'',stops:[S('Delhi',28.61,77.21,0,'Car'),S('Jaipur, old city',26.91,75.79,2,'Car'),S('Agonda',15.04,73.99,3,'Flight')].map((s,i)=>({...s,note:['','Hotel "Pink", check in 2 pm\nAmber Fort','=1+1'][i]}))},nm=C.planModel(np,new Map()),csv=C.planCSV(np,nm);
+assert(csv.includes("'=1+1"),'text must not run as a formula');const back=C.readPlanCSV(csv);assert.deepEqual(back.stops,np.stops);assert.equal(back.start,np.start);assert.deepEqual(back.missing,[]);
+const ex=C.readPlanCSV('Place;Arrive;Leave;Travel by;Notes\r\nMumbai;13/04/2027;13/04/2027;;\r\nPune;13/04/2027;15/04/2027;bus;Fort\r\nNowhereville;;;;\r\n');
+assert.equal(ex.start,'2027-04-13');assert.deepEqual(ex.stops.map(s=>[s.name,s.nights,s.by,s.note]),[['Mumbai',0,'Car',''],['Pune',2,'Bus','Fort']]);assert.deepEqual(ex.missing,['Nowhereville']);
+assert.equal(C.readPlanCSV('Time,Latitude,Longitude\n2024-01-01T10:00:00,28.6,77.2\n'),null,'recorded points are not a plan');assert.equal(C.iso(C.anyDate('4/25/2027')),'2027-04-25');assert.equal(C.anyDate('31/02/2027'),null);
+const nv=(len,notes)=>C.plan(nm,{ranges:[{a:nm.t0,b:nm.t1+1}],pin:new Set(nm.legs.map(l=>l.t0)),len,hold:.5,notes,LW:720,LH:1280,cam:'north',motion:1,zoom:0,tilt:35,intro:true,outro:true,hide:false,zfx:true}),jh=v=>v.SC.find(s=>s.k==='hold'&&!s.first);
+for(const len of[10,30,120])assert(Math.abs(nv(len,true).dur-len)<.8,'notes keep the length '+len);assert(jh(nv(60,true)).d>=2.2&&jh(nv(60,true)).note.includes('Amber'));assert(jh(nv(60,false)).d<.6&&!jh(nv(60,false)).note);
 console.log('all passed');
