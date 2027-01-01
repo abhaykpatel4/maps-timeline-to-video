@@ -5,7 +5,7 @@ const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
 function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
-const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'sat',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
+const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'cit',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
 const SIZE={'16:9':[1280,720],'9:16':[720,1280],'1:1':[900,900],'4:5':[800,1000]};
 const LW=()=>SIZE[O.asp][0],LH=()=>SIZE[O.asp][1];
 const outSize=()=>{const k=+O.res/Math.min(LW(),LH());return[LW(),LH()].map(v=>Math.round(v*k/2)*2)};

@@ -1,5 +1,9 @@
 # What changed
 
+## 1.3.2
+
+- The map starts with "Satellite, major cities". Plain satellite is still in the Style menu.
+
 ## 1.3.1
 
 - After the zoom from space, the camera lands on the first place and waits about 1.5 seconds, showing its name, before the route starts.
