@@ -121,7 +121,7 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const off=o.off||new Set(),pin=o.pin||new Set(),picked=l=>inRanges(o.ranges,l)&&!off.has(l.t0);let legs=M.legs.filter(picked);const rest=M.legs.filter(l=>!picked(l));
   legs=legs.map(l=>{const p=o.hide?trimHome(l,M,2):l.p;let km=0;for(let i=1;i<p.length;i++)km+=hav(p[i-1],p[i]);return{...l,p,km}}).filter(l=>l.p.length>1&&l.km>1);
   if(!legs.length)return null;const every=legs.slice();
-  const dI=cl(o.len*.11,3,5),dO=cl(o.len*.13,3.8,5.5),io=(o.intro?dI:0)+(o.outro?dO:0),budget=Math.max(o.len-io,2.5);
+  const dI=cl(o.len*.11,3,5),dO=cl(o.len*.13,3.8,5.5),dS=o.intro&&o.cam!=='overview'?Math.min(Math.max(1.5,o.hold),(o.len-dI-dO)*.25):0,io=(o.intro?dI:0)+dS+(o.outro?dO:0),budget=Math.max(o.len-io,2.5);
   const pinned=legs.filter(l=>pin.has(l.t0)).length,byKm=legs.slice().sort((a,b)=>pin.has(b.t0)-pin.has(a.t0)||b.km-a.km),byT=(a,b)=>a.t0-b.t0,sorted=legs.slice().sort(byT);let items;
   for(let n=Math.min(byKm.length,Math.max(1,pinned,Math.floor(budget/2.6)));n>0;n-=Math.max(1,Math.floor(n*.04))){ // fewer journeys until they and their connections fit
     legs=byKm.slice(0,n).sort(byT);items=connect(legs,sorted,rest);if(n<=Math.max(1,pinned)||items.length*2.1+legs.length*o.hold<=budget)break}
@@ -135,6 +135,8 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const mo=o.motion||0,near2=km=>o.zfx?cl(Math.log2(km/12)*.42,.35,2)*[1,1.15,1.3][mo]:0; // how much closer the camera is at each end of a journey
   const nm=s=>s&&s.place.name||'',SC=[],all=fit(bb,o.LW,o.LH*(o.LW>o.LH?.72:.6),.8);all[1]+=(o.LW>o.LH?.1:.04)*360/2**all[2]*o.LH/512*Math.cos(all[1]*R);
   if(o.intro)SC.push({k:'intro',d:dI,to:legs[0].P[0]});
+  if(dS){const l=legs[0],q=l.P[0],nx=at(l.P,.1); // land on the first place and wait before setting off
+    SC.push({k:'hold',first:true,d:dS,at:q,face:brg(q,nx),z:zf(l.km)+near2(l.km)*.7,name:nm(l.from)||'Starting point',sub:span(l.p[0].t,l.p[0].t),leg:{P:[q,q],l,km:0,kmc:0,base:0,name:''}})}
   items.forEach((l,i)=>{const a=nm(l.from),b=nm(l.to);
     SC.push({k:'leg',cut:!!l.cut,kmc:l.cut?0:l.km,d:mn+(free-mn*items.length)*w[i]/W,P:l.P,km:l.km,z:zf(l.km),dz:near2(l.km),dash:!!l.dash,name:legTitle(l),l});
     if(holds[i])SC.push({k:'hold',leg:SC.at(-1),d:holds[i],at:l.P.at(-1),z:zf(l.km)+(o.zfx?near2(l.km)*.7:.3),name:b||'Staying here',sub:span(l.to.t0,l.to.t1).replace(/ \d{4}/g,'')})});
@@ -144,10 +146,11 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const dip=[0,14,24][mo],lean=[0,9,18][mo],spin=[4,14,26][mo],tip=v=>cl(v,0,68);
   SC.forEach((s,si)=>{const n=Math.max(2,Math.round(s.d*FPS));s.base=base;s.f0=F.length;const b0=B;
     for(let i=0;i<n;i++){const u=i/(n-1);let c,p=null,g=0;
-      if(s.k==='intro'){const e=ss((u-.12)/.88),m=ss(u*1.2),z=still?all:[s.to[0],s.to[1],zf(legs[0].km)+near2(legs[0].km)*.7];c=[lerp(z[0]-[14,45,80][mo],z[0],m),lerp(z[1]*.6,z[1],m),lerp(1.7,z[2],e),lerp(0,still?0:tip(o.tilt+dip),ss((u-.5)/.5)),still?0:[0,-20,-50][mo]*(1-ss(u))]}
+      if(s.k==='intro'){const e=ss((u-.1)/.84),m=ss(u*1.2),z=still?all:[s.to[0],s.to[1],zf(legs[0].km)+near2(legs[0].km)*.7];c=[lerp(z[0]-[14,45,80][mo],z[0],m),lerp(z[1]*.6,z[1],m),lerp(1.7,z[2],e),lerp(0,still?0:tip(o.tilt+dip),ss((u-.5)/.5)),still?0:[0,-20,-50][mo]*(1-ss(u))]}
       else if(s.k==='outro'){B=near(0,b0);// pull back from the last place: the map slides in step with the zoom, so it never rushes
         const e=ss(u*1.7),a=s.start??=cam.at(-1)||[...all,0,0],z=lerp(a[2],all[2],e),k=Math.abs(all[2]-a[2])<.05?e:(2**-z-2**-a[2])/(2**-all[2]-2**-a[2]);
         c=[lerp(a[0],all[0],k),lerp(a[1],all[1],k),z+.06*(1-u),lerp(a[3],Math.min(o.tilt,10),e),B+(still?0:[0,-8,-20][mo]*Math.sin(Math.PI*cl(u*1.7)))]}
+      else if(s.first){if(!flat)B=near(s.face,0)*ss(u);c=[s.at[0],s.at[1],s.z,tip(o.tilt+dip),B]}
       else if(s.k==='hold'){if(!flat)B=b0+turn*u*s.d*spin;const sway=flat&&mo===2?Math.sin(Math.PI*u)*Math.min(20,s.d*9)*turn:0;c=[s.at[0],s.at[1],s.z+[0,.12,.22][mo]*Math.sin(Math.PI*u),tip(o.tilt+dip),B+sway]}
       else{if(!i)turn=-turn;g=o.zfx?glide(u,[.32,.38,.42][mo]):trap(u);const q=[.32,.27,.25][mo],far=ss(u/q)*ss((1-u)/q);p=at(s.P,g);const z=s.z+s.dz*(.7-far*[1,1.12,1.25][mo]);const v=8*s.km**.55*2**-o.zoom,w=cl(v*.33/s.km,.02,.3),h=at(s.P,g+w*.18);
         if(!flat)B=near(brg(at(s.P,g-w*.4),at(s.P,g+w)),B);c=[h[0],h[1],z,tip(o.tilt+dip*(1-1.5*far)),B+(flat?(mo===2?Math.sin(Math.PI*u)*16*turn:0):Math.sin(2*Math.PI*u)*lean*turn)]}

@@ -80,7 +80,7 @@ function paint(cv,i,full){
   const f=V.F[i],s=f.s,c=f.c,x=cv.getContext('2d'),W=LW(),H=LH(),port=H>W,k=cv.width/W,U=port?1.02:Math.min(W,H)/720;x.setTransform(k,0,0,k,0,0);x.globalAlpha=1;x.shadowBlur=0;
   if(full)x.drawImage(map.getCanvas(),0,0,W,H);else x.clearRect(0,0,W,H);
   const tx=(t,X,Y,sz,wt,col,al,mw)=>{x.font=`${wt} ${sz}px ${F1}`;const w=x.measureText(t).width;if(mw&&w>mw){sz*=mw/w;x.font=`${wt} ${sz}px ${F1}`}x.textAlign=al||'left';x.fillStyle=col||'#fff';x.fillText(t,X,Y)};
-  const T=f.u*s.d,nx=V.SC[f.si+1],brief=q=>q&&q.k==='hold'&&q.d<1.2;let cs=s,cp=f.p,cg=f.g;if(brief(s)){cs=s.leg;cp=cs.P.at(-1);cg=1}
+  const T=f.u*s.d,nx=V.SC[f.si+1],brief=q=>q&&q.k==='hold'&&q.d<1.2&&!q.first;let cs=s,cp=f.p,cg=f.g;if(brief(s)){cs=s.leg;cp=cs.P.at(-1);cg=1}
   const mode=cp?modeAt(cs.l,cp[2]):s.k==='hold'?modeAt(s.leg.l,s.leg.P.at(-1)[2]):'',fade=Math.min(ss(T/.4),ss((s.d-T)/.3)),pad=(port?46:54)*U,bot=H-(port?H*.13:44*U);
   x.shadowColor='rgba(0,0,0,.85)';
   if(O.base==='cit'&&c[2]>3.2){ // larger towns first: each needs room from any bigger one, so names fade in as the camera comes closer
@@ -106,7 +106,7 @@ function paint(cv,i,full){
   else if(s.k==='outro'){const a=ss((T-.7)/.7),it=[[`${nf(V.km)} km`,'on this map'],...V.modes.map(m=>[`${nf(m[1])} km`,(m[0]==='Walking'||m[0]==='Running'||m[0]==='Cycling'?'':'by ')+m[0].toLowerCase()])],cols=port?Math.min(2,it.length):it.length,rows=Math.ceil(it.length/cols),h=(100+rows*98)*U,y0=port?H*.08:0;
     x.shadowBlur=0;x.globalAlpha=a*.6;x.fillStyle='#03070e';x.fillRect(0,0,W,y0+h);x.globalAlpha=a;tx(title,W/2,y0+52*U,28*U,600,'#ffe0b0','center',W-pad*2);
     it.forEach((r,j)=>{const row=j/cols|0,inRow=Math.min(cols,it.length-row*cols),cw=(W-pad)/cols,X=W/2+(j%cols-(inRow-1)/2)*cw,Y=y0+(122+row*98)*U;x.globalAlpha=ss((T-1-j*.18)/.5);tx(r[0],X,Y,46*U,700,'#fff','center',cw*.9);tx(r[1],X,Y+30*U,21*U,400,'#dfe7f2','center')})}
-  else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:`${nf(s.base)} km`;let sub=cs.sub||'';
+  else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:s.first?'':`${nf(s.base)} km`;let sub=cs.sub||'';
     if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${dstr(cp[2])}, ${h}:${m}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);

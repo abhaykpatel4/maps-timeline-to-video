@@ -1,6 +1,6 @@
 // node tests/test_data.js   Reads invented files only.
 const fs=require('fs'),path=require('path'),assert=require('assert'),src=f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8');
-const T=new Function('PLACES',src('data.js')+src('sample.js')+';return{parseText,analyse,plan,sampleTrip,hav,mergeRanges,cutRange,legTitle}')(JSON.parse(src('lib/places.json')));
+const T=new Function('PLACES',src('data.js')+src('sample.js')+';return{parseText,analyse,plan,sampleTrip,hav,mergeRanges,cutRange,legTitle,FPS}')(JSON.parse(src('lib/places.json')));
 const read=(n,t)=>{const o={pts:[],acts:[]};T.parseText(n,t,o);return o};
 // file formats
 const p={lat:28.6,lon:77.2},same=o=>{assert(o.pts.length);assert(Math.abs(o.pts[0].lat-p.lat)<1e-6&&Math.abs(o.pts[0].lon-p.lon)<1e-6)};
@@ -20,6 +20,9 @@ for(const len of[10,14,30,60,180,600])for(const hold of[0,.5,3,10])for(const cam
   if(cam==='north'&&motion<2)assert(v.F.every(f=>f.s.k==='intro'||f.s.k==='outro'||Math.abs(f.c[4])<6),id+' north');
   let slide=0,spin=0;for(let i=1;i<v.F.length;i++){const a=v.F[i-1],b=v.F[i];spin=Math.max(spin,Math.abs(b.c[4]-a.c[4]));if(a.s.k!=='intro')slide=Math.max(slide,T.hav({lon:a.c[0],lat:a.c[1]},{lon:b.c[0],lat:b.c[1]})/(Math.sqrt(720*1280)*78.27*Math.cos(b.c[1]*Math.PI/180)/2**b.c[2]))}
   W[motion]=Math.max(W[motion],len>=30?slide:0);Q[motion]=Math.max(Q[motion],len>=30?spin:0);
+  // after the zoom from space, the camera must be on the first place before the route starts
+  if(cam!=='overview'&&len>=30){const i=v.F.findIndex(f=>f.p),s=v.SC[1],a=v.F[i].c,b=v.F[i-Math.round(s.d*T.FPS/2)].c;assert(s.first&&s.d>=1.5,id+' first stop');
+    const view=960*78.27*Math.cos(a[1]*Math.PI/180)/2**b[2];assert(T.hav({lon:b[0],lat:b[1]},{lon:s.at[0],lat:s.at[1]})<view*.03&&Math.abs(b[2]-s.z)<.12,id+' leaves before it has landed: '+(b[2]-s.z).toFixed(2))}
   let last=null,jump=0;for(const f of v.F){if(!f.p)continue;if(last)jump=Math.max(jump,last.si===f.si?0:T.hav({lon:last.p[0],lat:last.p[1]},{lon:f.p[0],lat:f.p[1]}));last=f}
   assert(jump<=5.1,id+' jumps '+jump.toFixed(1)+' km between journeys');
   if(hide){const h=M.homeAt(M.t0);for(const l of v.legs)if(l.P.length)for(const q of[l.p[0],l.p.at(-1)])assert(T.hav(h,q)>1.99,id+' shows home')}}

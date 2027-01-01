@@ -1,5 +1,9 @@
 # What changed
 
+## 1.3.1
+
+- After the zoom from space, the camera lands on the first place and waits about 1.5 seconds, showing its name, before the route starts.
+
 ## 1.3.0
 
 - **Camera moves:** Gentle, Lively (used at first) or Dramatic. The camera dips low at stops, rises on the way, leans through journeys and circles while stopped. With north up, the map only turns in Dramatic.
