@@ -38,6 +38,16 @@ Making the video takes longer than watching it, often several times longer. Keep
 
 See [what changed](CHANGELOG.md) in each version.
 
+## Plan a trip
+
+1. Press **Plan a trip** and add places by name, by tapping the map, or by pasting coordinates.
+2. Set the start date, the nights in each place and how you travel between them.
+3. Drag a number to change the order.
+4. Press **Add note** for hotels, bookings or things to see. Notes appear in the video at that stop.
+5. Press **Play**, then **Download MP4**. **Save plan** or **Save as CSV** keeps it for later.
+
+A plan can also start as a spreadsheet saved as CSV. It needs a **Place** column. Nights, Arrive, Leave, Travel by, Notes, Latitude and Longitude are optional. Travel times leave out traffic and breaks; those for trains, flights and ferries are estimates.
+
 ## Your data
 
 Your points, dates and music stay in the browser and are forgotten when you close the page. Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at. If you plan a trip by road, the places in that plan go to the free [OpenStreetMap routing service](https://routing.openstreetmap.de) to find the roads; nothing from a recorded timeline is sent there.

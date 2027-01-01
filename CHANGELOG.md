@@ -1,5 +1,11 @@
 # What changed
 
+## 1.6.0
+
+- **Drag a stop's number** to change the order of a planned trip, with a mouse or a finger. The up and down arrow keys work too. Route, dates and distances follow.
+- Names and notes update the video while you type.
+- The start page explains how to plan a trip.
+
 ## 1.5.0
 
 - **Notes** for each stop of a planned trip. They appear in the video while the camera is at the stop, which then waits long enough to read them. Can be switched off.
