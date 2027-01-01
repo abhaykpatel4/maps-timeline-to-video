@@ -160,6 +160,6 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const sm=(j,sig)=>{const r=Math.ceil(sig*3),k=[];let t=0;for(let i=-r;i<=r;i++){k.push(Math.exp(-.5*(i/sig)**2));t+=k.at(-1)}
     return cam.map((_,i)=>{let v=0;for(let m=-r;m<=r;m++)v+=k[m+r]*cam[cl(i+m,0,cam.length-1)][j];return v/t})};
   const S=[sm(0,11),sm(1,11),sm(2,[18,15,13][mo]),sm(3,[18,15,13][mo]),sm(4,[24,21,18][mo])];F.forEach((f,i)=>f.c=S.map(a=>a[i]));
-  const seen=new Map();for(const l of legs)for(const s of[l.from,l.to])if(s&&s.place.name&&!(o.hide&&s.home)&&s.t1-s.t0>6*HR)seen.set(s.place,1);
+  const seen=new Map();for(const l of legs)for(const s of[l.from,l.to])if(s&&s.place.name&&!(o.hide&&s.home)&&(s.mark||s.t1-s.t0>6*HR))seen.set(s.place,1);
   const modes={};for(const l of items)for(const m in l.modes)modes[m]=(modes[m]||0)+l.modes[m];
   return{SC,F,legs,items,every,total:every.length,km:base,dur:F.length/FPS,marks:[...seen.keys()],modes:Object.entries(modes).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3)}}

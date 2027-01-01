@@ -3,6 +3,7 @@ const $=i=>document.getElementById(i),F1='"Segoe UI",system-ui,-apple-system,Rob
 let ranges=[],off=new Set(),pin=new Set(),adding=false;
 const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
 function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
+let PL=null,picking=false,dirty=false; // the planned trip, choosing on the map, and unsaved changes to the plan
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
 const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'cit',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
@@ -15,6 +16,7 @@ const say=(m,ok)=>{$('msg').textContent=m;$('msg').className=ok?'ok':''};
 async function load(files){
   files=[...files].filter(f=>/\.(json|gpx|kml|csv)$/i.test(f.name)&&!/^(settings|tombstones|package|tsconfig)/i.test(f.name));
   if(!files.length){say('No Timeline, GPX, KML or CSV file was found there.');return}
+  if(files.length===1&&files[0].size<2e6&&/\.json$/i.test(files[0].name))try{const p=readPlan(JSON.parse(await files[0].text()));if(p){openPlanner(p);return}}catch{}
   const out={pts:[],acts:[]},bad=[];
   for(const f of files){say(`Reading ${f.name}…`,1);await new Promise(r=>setTimeout(r,20));
     try{if(f.size>5e8)throw Error('it is larger than 500 MB, which browsers cannot open');parseText(f.name,await f.text(),out)}catch(e){bad.push(`${f.name}: ${e instanceof SyntaxError?'it is not valid JSON':e.message}`)}}
@@ -32,6 +34,7 @@ const TC=new Map();let pend=0;
 function tile(url){let p=TC.get(url);if(p)return p;pend++;
   p=(async()=>{for(let k=0;;k++){try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return await r.arrayBuffer()}catch(e){if(k>=4)throw e;await new Promise(r=>setTimeout(r,300*2**k))}}})().finally(()=>pend--);
   p.catch(()=>TC.delete(url));TC.set(url,p);if(TC.size>6000)TC.delete(TC.keys().next().value);return p}
+maplibregl.setMaxParallelImageRequests(128); // the library's 16 would drop pictures when the camera moves fast
 maplibregl.addProtocol('rt',async p=>({data:(await tile('https'+p.url.slice(2))).slice(0)}));
 const EMPTY={type:'FeatureCollection',features:[]};
 function makeMap(){
@@ -61,8 +64,8 @@ let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)r
   const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
   {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
   const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
-  if(!ok){note(ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
-  note('');$('seek').max=V.F.length-1;show(Math.round(f*V.F.length))},60)}
+  if(!ok){note(picking?'':M.plan?'Add two or more places to see the route.':ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
+  $('seek').max=V.F.length-1;if(picking){drawPick();return}note('');show(Math.round(f*V.F.length))},60)}
 
 // ---------- major cities (100,000 people or more) ----------
 let CITY=null;function majorCities(){if(CITY)return CITY;const a=PLACES.filter(p=>p[3]>=100).sort((p,q)=>q[3]-p[3]).map(p=>({name:p[0],lon:p[1],lat:p[2]}));
@@ -107,15 +110,15 @@ function paint(cv,i,full){
     x.shadowBlur=0;x.globalAlpha=a*.6;x.fillStyle='#03070e';x.fillRect(0,0,W,y0+h);x.globalAlpha=a;tx(title,W/2,y0+52*U,28*U,600,'#ffe0b0','center',W-pad*2);
     it.forEach((r,j)=>{const row=j/cols|0,inRow=Math.min(cols,it.length-row*cols),cw=(W-pad)/cols,X=W/2+(j%cols-(inRow-1)/2)*cw,Y=y0+(122+row*98)*U;x.globalAlpha=ss((T-1-j*.18)/.5);tx(r[0],X,Y,46*U,700,'#fff','center',cw*.9);tx(r[1],X,Y+30*U,21*U,400,'#dfe7f2','center')})}
   else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:s.first?'':`${nf(s.base)} km`;let sub=cs.sub||'';
-    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${dstr(cp[2])}, ${h}:${m}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
+    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${M.plan?`Day ${planDay(M,cp[2])}  ·  ${dstr(cp[2])}`:`${dstr(cp[2])}, ${h}:${m}`}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
-  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
+  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}${M.plan&&M.legs.some(l=>!l.est)?' · Roads: OpenStreetMap':''}`,W-14,H-12,12*U,400,'#fff','right');
   x.globalAlpha=1;x.shadowBlur=0;const n=V.F.length,b=Math.max(1-i/12,1-(n-1-i)/18);if(b>0&&full){x.fillStyle=`rgba(0,0,0,${cl(b)})`;x.fillRect(0,0,W,H)}}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function show(i){frame=cl(i,0,V.F.length-1);pose(frame);$('seek').value=frame;$('clock').textContent=`${mmss(frame/FPS)} / ${mmss(V.dur)}`}
-function live(){if(V&&map&&!busy)paint($('ov'),frame,false)}
+function live(){if(picking)paintPick();else if(V&&map&&!busy)paint($('ov'),frame,false)}
 let p0=0,f0=0,music=null;const AU=new Audio();AU.loop=true;function setPlay(v){playing=v;$('play').textContent=v?'Pause':'Play';if(!v)AU.pause();if(v){if(frame>=V.F.length-1)frame=0;if(music){AU.currentTime=(frame/FPS)%music.duration;AU.volume=O.vol/100;AU.play().catch(()=>{})}p0=performance.now();f0=frame;requestAnimationFrame(tick)}}
 function tick(){if(!playing||busy)return;const i=f0+Math.floor((performance.now()-p0)/1000*FPS);if(i>=V.F.length){show(V.F.length-1);live();setPlay(false);return}if(i!==frame)show(i);if(music)AU.volume=O.vol/100*ss((V.dur-i/FPS)/2);live();requestAnimationFrame(tick)}
 (function still(){if(!playing)live();setTimeout(still,120)})();
@@ -177,17 +180,17 @@ const NUM=['len','hold','vol','zoom','tilt'];for(const k of NUM){const n=$(k+'n'
   n.oninput=()=>{const v=n.valueAsNumber;if(isFinite(v)&&v>=+n.min&&v<=+n.max)use(v)};
   n.onblur=()=>{const v=n.valueAsNumber;if(isFinite(v))use(Math.round(cl(v,+n.min,+n.max)*100)/100);n.value=O[k]};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
 for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
-  if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
+  if(k==='base'||k==='col'||k==='ter'){if(picking)setPick(false);look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};
 // on phones the play bar stays at the bottom, so bring the preview back into view when it starts
 const phone=matchMedia('(max-width:860px)'),toPreview=()=>{if(phone.matches&&$('stagebox').getBoundingClientRect().top<-40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('play').onclick=()=>{if(!V)return;setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
+$('play').onclick=()=>{if(!V)return;if(picking)setPick(false);setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{if(picking)setPick(false);setPlay(false);elev=null;V&&show(+$('seek').value)};
 addEventListener('keydown',e=>{if(e.code==='Space'&&V&&!busy&&!$('app').hidden&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();setPlay(!playing)}});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&show(frame)}},120)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&!picking&&show(frame)}},120)});
 
 // ---------- exports ----------
-const fname=e=>`timeline ${iso(sel().a)} to ${iso(Math.min(M.t1,sel().b-1))}.${e}`;
+const fname=e=>`${M.plan?'trip plan':'timeline'} ${iso(sel().a)} to ${iso(Math.min(M.t1,sel().b-1))}.${e}`;
 function save(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);window.LAST={name,data}}
 const esc=s=>s.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),utc=u=>D(u).toISOString().slice(0,19)+'Z';
 const legName=l=>`${dstr(l.t0)}${l.mode?', '+l.mode:''}, ${nf(l.km)} km`;
@@ -201,10 +204,11 @@ $('stop').onclick=()=>{cancel=true;$('pe').textContent='Cancelling…'};
 const TITLE=document.title,left=s=>s>=5400?`About ${(s/3600).toFixed(1)} hours left`:s>90?`About ${Math.round(s/60)} min left`:`About ${Math.max(5,Math.round(s/5)*5)} sec left`;
 function progress(f,eta,detail){const p=Math.floor(f*100)+'%';$('pb').value=f;$('pp').textContent=p;if(!cancel)$('pe').textContent=eta;$('pt').textContent=detail;document.title=`${p} Making video`}
 let tt;function toast(m,bad){const t=$('toast');clearTimeout(tt);t.hidden=!m;t.className=bad?'bad':'';t.textContent=m||'';if(m)tt=setTimeout(()=>t.hidden=true,8000)}
-addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(busy||dirty)e.preventDefault()});
 const drawn=()=>new Promise(r=>{const tm=map.style.tileManagers||map.style.sourceCaches;let t;const h=()=>{if(!tm){map.off('render',h);map.once('idle',end);return}if(map._sourcesDirty||map._styleDirty||!map.style._loaded)return;for(const k in tm)if(!tm[k].loaded())return;end()},end=()=>{clearTimeout(t);map.off('render',h);r()};t=setTimeout(end,15000);map.on('render',h)});
 const settled=()=>new Promise(r=>{const t=setTimeout(r,15000);map.once('idle',()=>{clearTimeout(t);r()})});
 $('mp4').onclick=async()=>{
+  if(picking)setPick(false);
   $('err').textContent='';if(typeof VideoEncoder==='undefined'){$('err').textContent='This browser cannot make MP4 files. Open this page in Chrome or Edge.';return}
   const[W,H]=outSize(),px=W*H,base={width:W,height:H,framerate:FPS,bitrate:Math.round(px*lerp(12.5,8,cl((V.dur-120)/480))),bitrateMode:'variable'};let cfg=null,mc='avc';
   for(const hw of['prefer-software','no-preference'])for(const[c,m]of[[px>2.2e6?'avc1.640033':'avc1.640028','avc'],[px>2.2e6?'avc1.4d0033':'avc1.4d0028','avc'],...(hw==='no-preference'?[['vp09.00.51.08','vp9']]:[])])try{if(cfg)break;if((await VideoEncoder.isConfigSupported({...base,codec:c,hardwareAcceleration:hw})).supported){cfg={...base,codec:c,hardwareAcceleration:hw};mc=m;break}}catch{}
@@ -224,7 +228,7 @@ $('mp4').onclick=async()=>{
     sizeStage(W/LW());lastSi=-1;elev=null;let w=settled();pose(0);await w;elev=null;
     const n=V.F.length,raf=()=>new Promise(requestAnimationFrame),zz=t=>new Promise(r=>setTimeout(r,t));
     // download the pictures for the next 30 seconds together, before drawing them one by one
-    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
+    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20);if(!a&&i%20===0)progress(0,'Loading the map…',`${nf(TC.size-pend)} map pictures loaded. Keep this page open and visible.`)}
       for(let k=0;pend&&k<400&&!cancel;k++)await zz(50);lastSi=-1;elev=e};
     lastSi=-1;elev=null;w=settled();pose(0);await w;elev=null;const t0=performance.now();
     for(let i=0;i<n&&!cancel&&!fail;i++){if(i%900===0)await warm(i,Math.min(n,i+900));if(aenc&&i%FPS===0)sound(aenc,i/FPS,n/FPS);pose(i);await drawn();paint(cv,i,true);

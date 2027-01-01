@@ -14,6 +14,7 @@ The trip in the picture is made up. Press **Try a sample trip** to open it.
 
 - **Finds your trips** and names the towns on them. Or choose a year, month or any dates on the chart.
 - **You choose what goes in.** Combine trips, add another period, and take single journeys out or keep them in.
+- **Plan a trip.** Add places by name, on the map or by coordinates, set the nights and how you travel, and watch it as a video before you go. Car, bus, motorcycle, cycling and walking follow real roads.
 - **Reels, Status and YouTube** shapes: 9:16, 4:5, 1:1 and 16:9, up to 4K, from 10 seconds to 10 minutes.
 - **Moving camera** that zooms in at stops and out on the way, with 3D mountains. Choose gentle, lively or dramatic moves, and set the zoom, tilt and time at each place.
 - **Map styles**: satellite, with only major cities, with all labels, streets or dark.
@@ -39,7 +40,7 @@ See [what changed](CHANGELOG.md) in each version.
 
 ## Your data
 
-Your points, dates and music stay in the browser and are forgotten when you close the page. Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at.
+Your points, dates and music stay in the browser and are forgotten when you close the page. Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at. If you plan a trip by road, the places in that plan go to the free [OpenStreetMap routing service](https://routing.openstreetmap.de) to find the roads; nothing from a recorded timeline is sent there.
 
 ## Develop
 
@@ -52,7 +53,7 @@ node tests/test_data.js
 
 ## Credits
 
-[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT), Material Icons (Apache 2.0) and [Natural Earth](https://www.naturalearthdata.com) (public domain); see [THIRD_PARTY.md](THIRD_PARTY.md). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Keep the credit line in your videos, and check Esri's terms before commercial use.
+[MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) (BSD-3-Clause), [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT), Material Icons (Apache 2.0) and [Natural Earth](https://www.naturalearthdata.com) (public domain); see [THIRD_PARTY.md](THIRD_PARTY.md). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Road routes © OpenStreetMap contributors, by OSRM and FOSSGIS. Keep the credit line in your videos, and check Esri's terms before commercial use.
 
 Google Maps is a trademark of Google LLC. This project is independent and not endorsed by it.
 

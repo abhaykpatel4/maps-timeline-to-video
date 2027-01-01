@@ -43,6 +43,11 @@ input[type=range]{accent-color:var(--acc);width:100%;margin:0}input[type=checkbo
 #trips{max-height:230px;overflow-y:auto;padding:1px}
 .row{display:flex;gap:6px;margin:6px 0}.row .trip{margin:0;flex:1;min-width:0}.row>button:last-child{padding:4px 0;width:72px;flex:none}
 #side details{border:0;padding:0}#side details p{margin:8px 0}#side summary .soft{font-weight:400}#legs{max-height:280px;overflow-y:auto;padding:2px}.leg{display:flex;gap:9px;padding:6px 0;cursor:pointer}.leg input{margin-top:2px;flex:none}.leg b,.leg span span{display:block}.leg b{font-weight:600}.leg span span{color:var(--mut)}#legsreset{margin-top:8px}
+#planrow{display:flex;gap:16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:0 0 24px}#planrow strong,#planrow span{display:block}#planrow strong{font-size:16px}#planrow span{color:var(--mut)}#planrow button{flex:none}
+#plansec{display:none}.planning #plansec{display:block}.planning .tl,.planning #per,.planning #bars,.planning #tip{display:none!important}
+#stops{list-style:none;margin:12px 0;padding:0}.st{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.st .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accink);font-weight:700;font-size:12px;display:grid;place-items:center}.st>input{flex:1;min-width:90px}.nt{display:flex;gap:5px;align-items:center;color:var(--mut)}.nt input{width:50px}.mv{display:flex;gap:4px;margin-left:28px;flex-basis:100%}.mv button{padding:2px 9px}
+.go2{display:flex;gap:8px;align-items:center;margin:8px 0 8px 10px;padding:4px 0 4px 16px;border-left:2px dotted var(--acc);color:var(--mut)}.go2 select{width:118px;flex:none;padding:4px 6px}
+#addrow{display:flex;gap:6px}#addrow button{flex:none;padding:6px 10px}#found button{display:flex;justify-content:space-between;width:100%;margin-top:4px;text-align:left}#found span{color:var(--mut)}#plansum{margin:12px 0;font-weight:600}.picking #map{cursor:crosshair}
 .hint{color:var(--mut);margin:8px 0 0}
 #exp{z-index:2;position:sticky;bottom:0;background:var(--panel);margin-top:auto}#exp .go{width:100%;padding:10px}.alt{display:flex;gap:6px;margin-top:8px}.alt button{flex:1;padding:6px 4px}
 #prog{background:#2c2415;border:1px solid var(--acc);border-radius:8px;padding:12px 14px}.ph{display:flex;align-items:baseline;gap:10px}#pp{font-size:30px;line-height:1.1;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}#pe{font-size:16px;font-weight:600}#stop{margin-left:auto;align-self:center}
@@ -67,16 +72,23 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
  <p>Choose a period, preview the route on a 3D satellite map, then download the video. Your file is read inside this browser and is never uploaded.</p>
  <div id="drop"><strong>Drop Timeline.json here</strong><button class="go" id="pick">Choose file</button><button id="pickdir">Choose folder</button><button id="sample">Try a sample trip</button></div>
  <div id="msg" role="status"></div>
+ <div id="planrow"><div><strong>Planning a trip?</strong><span>Add the places you will visit and watch the route as a video.</span></div><button id="plan">Plan a trip</button></div>
  <details open><summary>Get your file from Google</summary><ol><li>Android: open Settings, Location, Location services, Timeline, then Export Timeline data.</li><li>iPhone: open Google Maps, tap your profile picture, Your Timeline, the ⋯ menu, Location and privacy settings, then Export Timeline data.</li><li>Move the file to this computer and drop it above.</li></ol><p>If early months are missing, check the auto-delete period in the same Timeline settings.</p></details>
  <details><summary>Other files that work</summary><p>Older Google Takeout files (Records.json and the monthly files), GPX, KML with times, and CSV with latitude, longitude and time columns. You can add several at once.</p></details>
- <details><summary>What goes online</summary><p>Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at. Your points, dates and files are not sent.</p></details>
+ <details><summary>What goes online</summary><p>Map pictures are downloaded from Esri and Amazon as you view an area, so those services can see which areas you look at. Your points, dates and files are not sent. If you plan a trip by road, the places in the plan go to a free OpenStreetMap routing service (FOSSGIS) to find the roads.</p></details>
 </div></div>
 <div id="app" hidden>
  <div id="stagebox"><div id="stage"><div id="map"></div><canvas id="ov"></canvas></div><div id="note" hidden></div></div>
  <aside id="side">
-  <section class="brand"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="28" height="28"><span>Maps Timeline to Video</span><button id="again" title="Open another file">Open</button><button data-about>About</button></section>
-  <section><h2>Trips found</h2><div id="trips"></div></section>
-  <section><details id="legsec"><summary>Journeys <span class="soft" id="legsn"></span></summary><p>Untick a journey to take it out. Tick one to keep it in.</p><div id="legs"></div><p class="hint" id="legsh" hidden></p><button id="legsreset" hidden>Undo all changes</button></details></section>
+  <section class="brand"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="28" height="28"><span>Maps Timeline to Video</span><button id="again" title="Start again or open another file">Open</button><button data-about>About</button></section>
+  <section id="plansec"><h2>Your trip</h2>
+   <div class="f"><label for="plandate">Start date</label><input type="date" id="plandate"></div>
+   <ol id="stops"></ol>
+   <div id="addrow"><input type="text" id="planq" placeholder="Add a town or city" aria-label="Add a place by name or coordinates" autocomplete="off"><button id="planpick">Choose on map</button></div><div id="found"></div>
+   <p id="plansum" role="status"></p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="planback">Return to start</button><button id="plansave">Save plan</button></div></section>
+  <section class="tl"><h2>Trips found</h2><div id="trips"></div></section>
+  <section class="tl"><details id="legsec"><summary>Journeys <span class="soft" id="legsn"></span></summary><p>Untick a journey to take it out. Tick one to keep it in.</p><div id="legs"></div><p class="hint" id="legsh" hidden></p><button id="legsreset" hidden>Undo all changes</button></details></section>
   <section><h2>Video</h2>
    <div class="f"><span id="lp">Made for</span><div class="seg" id="pre" role="group" aria-labelledby="lp"><button data-a="9:16" data-l="30">Reels, Status</button><button data-a="16:9" data-l="60">YouTube</button></div></div>
    <div class="f"><span id="la">Shape</span><div class="seg" id="asp" role="group" aria-labelledby="la"><button data-v="9:16">9:16</button><button data-v="4:5">4:5</button><button data-v="1:1">1:1</button><button data-v="16:9">16:9</button></div></div>
@@ -94,8 +106,8 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
    <div class="f r"><label for="tilt">Tilt <small>degrees</small></label><input type="range" id="tilt" min="0" max="70" step="5"><input type="number" id="tiltn" min="0" max="70" step="1" inputmode="decimal" aria-label="Tilt in degrees"></div>
    <div class="f"><label for="base">Style</label><select id="base"><option value="sat">Satellite</option><option value="cit">Satellite, major cities</option><option value="hyb">Satellite, all labels</option><option value="str">Streets</option><option value="dark">Dark</option></select></div>
    <div class="f"><label for="col">Route colour</label><input type="color" id="col" style="width:52px;height:30px;padding:2px;background:var(--field);border:1px solid var(--line);border-radius:6px"></div>
-   <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
-  <section id="plsec"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>
+   <label class="c"><input type="checkbox" id="zfx">Zoom in at stops, out on the way</label><label class="c"><input type="checkbox" id="icon">Show vehicle icon</label><label class="c"><input type="checkbox" id="ter">3D mountains</label><label class="c"><input type="checkbox" id="marks">Show place names</label><label class="c tl"><input type="checkbox" id="hide">Hide the last 2 km around home</label></section>
+  <section id="plsec" class="tl"><h2>Place names</h2><div id="places"></div><p class="hint">Rename a place to change it in the video.</p></section>
   <section id="exp"><button class="go" id="mp4">Download MP4</button><div id="prog" hidden><div class="ph"><span id="pp">0%</span><span id="pe"></span><button id="stop">Cancel</button></div><progress id="pb" max="1" value="0" aria-label="Video progress"></progress><div id="pt"></div></div>
    <div class="alt"><button id="kml" title="Tour for Google Earth Pro">Google Earth</button><button id="gpx">GPX</button><button id="gj">GeoJSON</button></div><div id="err" class="hint" role="alert"></div></section>
  </aside>
@@ -105,13 +117,13 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);bor
  </div>
 </div>
 <div id="toast" role="status" hidden></div>
-<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.3.2</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
+<dialog id="about" aria-labelledby="abt"><div class="ab"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2312303a%22/%3E%3Cpath d=%22M13 50c12 1 15-5 13-11s2-11 11-11%22 fill=%22none%22 stroke=%22%23ffb347%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-dasharray=%22.1 8.6%22/%3E%3Ccircle cx=%2213%22 cy=%2250%22 r=%224.5%22 fill=%22%23fff%22/%3E%3Cpath d=%22M42 7a14 14 0 0 0-14 14c0 10 14 23 14 23s14-13 14-23A14 14 0 0 0 42 7z%22 fill=%22%23ffb347%22/%3E%3Cpath d=%22M38 14.5v13l11-6.5z%22 fill=%22%2312303a%22 stroke=%22%2312303a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E" alt="" width="48" height="48"><div><div id="abt">Maps Timeline to Video</div><div class="soft">Version 1.4.0</div></div><button id="abx" onclick="this.closest('dialog').close()">Close</button></div>
 <p>Turns your Google Maps Timeline into a 3D satellite flyover video. It runs in your browser and has no server of its own.</p>
-<p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view.</p>
+<p>Your points, dates and music stay on this device and are forgotten when you close the page. Map pictures come from Esri and Amazon, so those services can see which areas you view. Places in a planned road trip go to the OpenStreetMap routing service to find the roads.</p>
 <h3>Open source</h3><p>Free and open source under the MIT licence.</p>
 <div class="lk"><span>Guide</span><a href="https://github.com/abhaykpatel4/maps-timeline-to-video/#readme" target="_blank" rel="noreferrer">How to use it</a><span>Web version</span><a href="https://abhaykpatel4.github.io/maps-timeline-to-video/" target="_blank" rel="noreferrer">abhaykpatel4.github.io/maps-timeline-to-video</a><span>New versions</span><a href="https://github.com/abhaykpatel4/maps-timeline-to-video/releases" target="_blank" rel="noreferrer">What changed</a><span>Report a problem</span><a href="https://github.com/abhaykpatel4/maps-timeline-to-video/issues" target="_blank" rel="noreferrer">Open an issue on GitHub</a><span>Contact</span><a href="mailto:abhaykpatel3@gmail.com?subject=Maps%20Timeline%20to%20Video">abhaykpatel3@gmail.com</a><span>Licence</span><a href="https://github.com/abhaykpatel4/maps-timeline-to-video/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT</a><span>Source code</span><a href="https://github.com/abhaykpatel4/maps-timeline-to-video/" target="_blank" rel="noreferrer">github.com/abhaykpatel4/maps-timeline-to-video</a></div>
 <p class="soft">Issues are public, so leave out your location file and home address.</p>
-<p class="soft">Uses MapLibre GL JS (BSD-3-Clause), mp4-muxer (MIT), Material Icons (Apache 2.0) and Natural Earth place names (public domain). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Google Maps is a trademark of Google LLC. This app is independent and not endorsed by Google.</p></dialog>
+<p class="soft">Uses MapLibre GL JS (BSD-3-Clause), mp4-muxer (MIT), Material Icons (Apache 2.0) and Natural Earth place names (public domain). Imagery by Esri, Maxar and Earthstar Geographics; terrain by Mapzen on AWS. Road routes © OpenStreetMap contributors, by OSRM and FOSSGIS. Google Maps is a trademark of Google LLC. This app is independent and not endorsed by Google.</p></dialog>
 <input type="file" id="mus" accept="audio/*" hidden><input type="file" id="file" multiple accept=".json,.gpx,.kml,.csv" hidden><input type="file" id="dir" webkitdirectory hidden>
 <script>/**
  * MapLibre GL JS
@@ -364,7 +376,7 @@ function plan(M,o){ // o: ranges, off (journeys taken out), pin (journeys that m
   const sm=(j,sig)=>{const r=Math.ceil(sig*3),k=[];let t=0;for(let i=-r;i<=r;i++){k.push(Math.exp(-.5*(i/sig)**2));t+=k.at(-1)}
     return cam.map((_,i)=>{let v=0;for(let m=-r;m<=r;m++)v+=k[m+r]*cam[cl(i+m,0,cam.length-1)][j];return v/t})};
   const S=[sm(0,11),sm(1,11),sm(2,[18,15,13][mo]),sm(3,[18,15,13][mo]),sm(4,[24,21,18][mo])];F.forEach((f,i)=>f.c=S.map(a=>a[i]));
-  const seen=new Map();for(const l of legs)for(const s of[l.from,l.to])if(s&&s.place.name&&!(o.hide&&s.home)&&s.t1-s.t0>6*HR)seen.set(s.place,1);
+  const seen=new Map();for(const l of legs)for(const s of[l.from,l.to])if(s&&s.place.name&&!(o.hide&&s.home)&&(s.mark||s.t1-s.t0>6*HR))seen.set(s.place,1);
   const modes={};for(const l of items)for(const m in l.modes)modes[m]=(modes[m]||0)+l.modes[m];
   return{SC,F,legs,items,every,total:every.length,km:base,dur:F.length/FPS,marks:[...seen.keys()],modes:Object.entries(modes).filter(e=>e[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3)}}
 
@@ -378,12 +390,43 @@ function sampleTrip(){
   stay('del',60);go('del','gur',1,'IN_PASSENGER_VEHICLE',.1);stay('gur',8);go('gur','del',1,'IN_PASSENGER_VEHICLE',.1);stay('del',38);
   go('del','jai',5,'IN_PASSENGER_VEHICLE',.08);stay('jai',40);go('jai','uda',7,'IN_TRAIN',-.1);stay('uda',44);go('uda','bom',14,'IN_BUS',.1);stay('bom',36);go('bom','goa',10,'MOTORCYCLING',.05);stay('goa',60);go('goa','del',3,'FLYING',.06);stay('del',70);
   return JSON.stringify({semanticSegments:seg})}
+// ---------- planned trips ----------
+// Turns a list of stops into the same model that a recorded timeline gives, so the map, video and downloads work alike.
+const BY={Car:{kmh:55,road:'car'},Bus:{kmh:45,road:'car'},Motorcycle:{kmh:45,road:'car'},Train:{kmh:60},Flight:{kmh:650,extra:1},Ferry:{kmh:30},Cycling:{kmh:16,road:'bike'},Walking:{kmh:4.5,road:'foot'}};
+const routeKey=(a,b,by)=>`${BY[by].road}:${a.lon.toFixed(5)},${a.lat.toFixed(5)};${b.lon.toFixed(5)},${b.lat.toFixed(5)}`;
+function curve(a,b,by){ // a gentle bend, larger for flights
+  const n=60,d=hav(a,b),k=by==='Flight'?.12:by==='Train'||by==='Ferry'?.05:.03,w=Math.cos((a.lat+b.lat)/2*R),dx=(b.lon-a.lon)*w,dy=b.lat-a.lat,o=[];
+  for(let i=0;i<=n;i++){const u=i/n,q=Math.sin(Math.PI*u)*k;o.push({lat:a.lat+dy*u+dx*q,lon:a.lon+(dx*u-dy*q)/w})}
+  return{pts:o,km:d*(by==='Flight'?1:1.15),h:d*(by==='Flight'?1:1.15)/BY[by].kmh+(BY[by].extra||0)}}
+function planModel(pl,routes){ // pl: {start:'2027-03-05', stops:[{name,lat,lon,nights,by}]}
+  const stays=[],legs=[],acts=[],days=new Map(),names=[],start=Date.parse(pl.start+'T00:00:00Z');let t=(isNaN(start)?dayOf(Date.now()):start)+7*HR;
+  pl.stops.forEach((s,i)=>{const place={lat:s.lat,lon:s.lon,name:s.name,home:false,h:99};names.push(place);let leg=null;
+    if(i){const a=pl.stops[i-1],by=BY[s.by]?s.by:'Car',road=BY[by].road&&routes.get(routeKey(a,s,by)),r=road&&road.pts?road:curve(a,s,by);
+      const dur=Math.max(.2,by==='Bus'&&road?r.h*1.25:r.h)*HR,t0=stays[i-1].t1,P=[a,...r.pts,s],d=[0];for(let k=1;k<P.length;k++)d.push(d[k-1]+hav(P[k-1],P[k]));
+      const L=d.at(-1)||1,p=P.map((q,k)=>({lat:q.lat,lon:q.lon,t:t0+dur*d[k]/L,u:t0+dur*d[k]/L}));t=t0+dur;
+      leg={p,km:r.km,far:hav(a,s),t0,t1:t,from:stays[i-1],mode:by,modes:{[by]:r.km},est:!road||!road.pts};legs.push(leg);acts.push({t0,t1:t,mode:by,km:r.km});
+      for(let k=1;k<p.length;k++)days.set(dayOf(p[k].t),(days.get(dayOf(p[k].t))||0)+(d[k]-d[k-1]))}
+    const n=Math.max(0,Math.min(365,Math.round(+s.nights||0))),last=i===pl.stops.length-1,t1=i===0&&!n?t+HR:n?dayOf(t)+n*DAY+9*HR:t+(last?8:3)*HR;
+    const st={lat:s.lat,lon:s.lon,t0:t,u0:t,t1,u1:t1,home:false,place,mark:true};stays.push(st);if(leg)leg.to=st;t=t1});
+  const a=stays[0]?.t0??t,b=stays.at(-1)?.t1??t+DAY;
+  return{plan:true,pts:[],stays,legs,acts,names,days,homeAt:()=>null,trips:[],t0:a,t1:b}}
+const hm=h=>{const m=Math.max(5,Math.round(h*12)*5),a=Math.floor(m/60),b=m%60;return a?`${a} h${b?` ${b} min`:''}`:`${b} min`}; // to the nearest 5 minutes
+const planDay=(M,t)=>Math.floor((dayOf(t)-dayOf(M.t0))/DAY)+1;
+function readPlan(d){ // checks a saved plan; returns null if the file is something else
+  if(!d||d.type!=='trip-plan'||!Array.isArray(d.stops))return null;
+  const stops=d.stops.filter(s=>s&&isFinite(s.lat)&&isFinite(s.lon)&&Math.abs(s.lat)<=85&&Math.abs(s.lon)<=180).slice(0,60).map(s=>({name:String(s.name||'').slice(0,40),lat:+s.lat,lon:+s.lon,nights:Math.max(0,Math.min(365,Math.round(+s.nights||0))),by:BY[s.by]?s.by:'Car'}));
+  return{start:/^\d{4}-\d\d-\d\d$/.test(d.start)?d.start:iso(Date.now()),title:String(d.title||'').slice(0,60),stops}}
+function findTowns(q,n=8){q=q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(q.length<2)return[];
+  const o=[];for(const p of PLACES){const a=p[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),i=a.indexOf(q);if(i<0)continue;o.push([(a===q?0:i===0?1:a[i-1]===' '?2:3),-p[3],p])}
+  return o.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,n).map(e=>({name:e[2][0],lon:e[2][1],lat:e[2][2],pop:e[2][3]}))}
+function readCoords(q){const m=/^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);if(!m||Math.abs(m[1])>85||Math.abs(m[2])>180)return null;return{lat:+m[1],lon:+m[2]}}
 
 const $=i=>document.getElementById(i),F1='"Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
 // what is in the video: chosen periods, journeys taken out, and journeys that must stay
 let ranges=[],off=new Set(),pin=new Set(),adding=false;
 const sel=()=>ranges.length?{a:ranges[0].a,b:ranges.at(-1).b}:{a:M.t0,b:M.t1+1};
 function choose(r,add){if(add)ranges=mergeRanges([...ranges,r]);else{ranges=[r];off.clear();pin.clear()}}
+let PL=null,picking=false,dirty=false; // the planned trip, choosing on the map, and unsaved changes to the plan
 let DISK_FROM=4e8; // bytes; larger videos are written straight to disk
 let M=null,V=null,map=null,busy=false,playing=false,frame=0,view={y:null,m:null},lastSi=-1,elev=null,cancel=false,autoTitle='';
 const O={asp:'9:16',len:30,hold:.5,vol:80,res:'1080',cam:'north',motion:1,zoom:0,tilt:35,base:'cit',col:'#ffb52e',title:'',intro:true,outro:true,ter:true,zfx:true,icon:false,marks:true,hide:true};
@@ -396,6 +439,7 @@ const say=(m,ok)=>{$('msg').textContent=m;$('msg').className=ok?'ok':''};
 async function load(files){
   files=[...files].filter(f=>/\.(json|gpx|kml|csv)$/i.test(f.name)&&!/^(settings|tombstones|package|tsconfig)/i.test(f.name));
   if(!files.length){say('No Timeline, GPX, KML or CSV file was found there.');return}
+  if(files.length===1&&files[0].size<2e6&&/\.json$/i.test(files[0].name))try{const p=readPlan(JSON.parse(await files[0].text()));if(p){openPlanner(p);return}}catch{}
   const out={pts:[],acts:[]},bad=[];
   for(const f of files){say(`Reading ${f.name}…`,1);await new Promise(r=>setTimeout(r,20));
     try{if(f.size>5e8)throw Error('it is larger than 500 MB, which browsers cannot open');parseText(f.name,await f.text(),out)}catch(e){bad.push(`${f.name}: ${e instanceof SyntaxError?'it is not valid JSON':e.message}`)}}
@@ -413,6 +457,7 @@ const TC=new Map();let pend=0;
 function tile(url){let p=TC.get(url);if(p)return p;pend++;
   p=(async()=>{for(let k=0;;k++){try{const r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return await r.arrayBuffer()}catch(e){if(k>=4)throw e;await new Promise(r=>setTimeout(r,300*2**k))}}})().finally(()=>pend--);
   p.catch(()=>TC.delete(url));TC.set(url,p);if(TC.size>6000)TC.delete(TC.keys().next().value);return p}
+maplibregl.setMaxParallelImageRequests(128); // the library's 16 would drop pictures when the camera moves fast
 maplibregl.addProtocol('rt',async p=>({data:(await tile('https'+p.url.slice(2))).slice(0)}));
 const EMPTY={type:'FeatureCollection',features:[]};
 function makeMap(){
@@ -442,8 +487,8 @@ let rt;function replan(keep){clearTimeout(rt);rt=setTimeout(()=>{if(!map||busy)r
   const f=keep&&V?frame/V.F.length:0;V=plan(M,{...O,len:+O.len,hold:+O.hold,motion:+O.motion,zoom:+O.zoom,tilt:+O.tilt,ranges,off,pin,LW:LW(),LH:LH()});
   {const q=V?{a:Math.max(sel().a,V.legs[0].t0),b:Math.min(sel().b,V.legs.at(-1).t1+1)}:sel(),w=ranges.length>1||off.size?q:sel();autoTitle=span(w.a,w.b-1)}$('title').placeholder=autoTitle;
   const ok=!!V;for(const i of['mp4','kml','gpx','gj','play'])$(i).disabled=!ok;lastSi=-1;elev=null;drawPlaces();drawLegs();tip();
-  if(!ok){note(ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
-  note('');$('seek').max=V.F.length-1;show(Math.round(f*V.F.length))},60)}
+  if(!ok){note(picking?'':M.plan?'Add two or more places to see the route.':ranges.length&&!off.size?'No journeys in this period. Choose a longer one below.':'No journeys chosen. Add a trip or tick a journey.');setPlay(false);$('ov').getContext('2d').clearRect(0,0,9999,9999);$('clock').textContent='';map.getSource('done').setData(EMPTY);map.getSource('cur').setData(EMPTY);return}
+  $('seek').max=V.F.length-1;if(picking){drawPick();return}note('');show(Math.round(f*V.F.length))},60)}
 
 // ---------- major cities (100,000 people or more) ----------
 let CITY=null;function majorCities(){if(CITY)return CITY;const a=PLACES.filter(p=>p[3]>=100).sort((p,q)=>q[3]-p[3]).map(p=>({name:p[0],lon:p[1],lat:p[2]}));
@@ -488,15 +533,15 @@ function paint(cv,i,full){
     x.shadowBlur=0;x.globalAlpha=a*.6;x.fillStyle='#03070e';x.fillRect(0,0,W,y0+h);x.globalAlpha=a;tx(title,W/2,y0+52*U,28*U,600,'#ffe0b0','center',W-pad*2);
     it.forEach((r,j)=>{const row=j/cols|0,inRow=Math.min(cols,it.length-row*cols),cw=(W-pad)/cols,X=W/2+(j%cols-(inRow-1)/2)*cw,Y=y0+(122+row*98)*U;x.globalAlpha=ss((T-1-j*.18)/.5);tx(r[0],X,Y,46*U,700,'#fff','center',cw*.9);tx(r[1],X,Y+30*U,21*U,400,'#dfe7f2','center')})}
   else{x.globalAlpha=brief(s)?ss((s.d-T)/Math.min(.3,s.d*.5)):s.k==='leg'&&brief(nx)?ss(T/.4):fade;const mw=W-pad*2,kmT=cp?`${nf(cs.base+cg*cs.kmc)} km`:s.first?'':`${nf(s.base)} km`;let sub=cs.sub||'';
-    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${dstr(cp[2])}, ${h}:${m}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
+    if(cp){const d=D(cp[2]),h=String(d.getUTCHours()).padStart(2,'0'),m=String(Math.floor(d.getUTCMinutes()/10)*10).padStart(2,'0');sub=`${M.plan?`Day ${planDay(M,cp[2])}  ·  ${dstr(cp[2])}`:`${dstr(cp[2])}, ${h}:${m}`}${mode?`  ·  ${mode}`:''}${cs.cut?'  ·  Route left out':cs.dash&&mode!=='Flight'?'  ·  Route not recorded':''}`}
     if(cs.name){tx(cs.name,pad,bot-42*U,43*U,700,'#fff','left',port?mw:mw*.68);tx(sub,pad,bot,25*U,400,'#e3eaf3','left',port?mw*.7:mw*.68)}
     else tx(sub,pad,bot-8*U,34*U,650,'#fff','left',port?mw*.72:mw*.68);
     tx(kmT,W-pad,bot-(port?0:8*U),(port?30:40)*U,700,'#fff','right')}
-  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}`,W-14,H-12,12*U,400,'#fff','right');
+  x.globalAlpha=.75;x.shadowBlur=3*k;tx(`Map: Esri${['sat','cit','hyb'].includes(O.base)?', Maxar, Earthstar Geographics':''}${O.ter?' · Terrain: Mapzen, AWS':''}${M.plan&&M.legs.some(l=>!l.est)?' · Roads: OpenStreetMap':''}`,W-14,H-12,12*U,400,'#fff','right');
   x.globalAlpha=1;x.shadowBlur=0;const n=V.F.length,b=Math.max(1-i/12,1-(n-1-i)/18);if(b>0&&full){x.fillStyle=`rgba(0,0,0,${cl(b)})`;x.fillRect(0,0,W,H)}}
 const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function show(i){frame=cl(i,0,V.F.length-1);pose(frame);$('seek').value=frame;$('clock').textContent=`${mmss(frame/FPS)} / ${mmss(V.dur)}`}
-function live(){if(V&&map&&!busy)paint($('ov'),frame,false)}
+function live(){if(picking)paintPick();else if(V&&map&&!busy)paint($('ov'),frame,false)}
 let p0=0,f0=0,music=null;const AU=new Audio();AU.loop=true;function setPlay(v){playing=v;$('play').textContent=v?'Pause':'Play';if(!v)AU.pause();if(v){if(frame>=V.F.length-1)frame=0;if(music){AU.currentTime=(frame/FPS)%music.duration;AU.volume=O.vol/100;AU.play().catch(()=>{})}p0=performance.now();f0=frame;requestAnimationFrame(tick)}}
 function tick(){if(!playing||busy)return;const i=f0+Math.floor((performance.now()-p0)/1000*FPS);if(i>=V.F.length){show(V.F.length-1);live();setPlay(false);return}if(i!==frame)show(i);if(music)AU.volume=O.vol/100*ss((V.dur-i/FPS)/2);live();requestAnimationFrame(tick)}
 (function still(){if(!playing)live();setTimeout(still,120)})();
@@ -558,17 +603,17 @@ const NUM=['len','hold','vol','zoom','tilt'];for(const k of NUM){const n=$(k+'n'
   n.oninput=()=>{const v=n.valueAsNumber;if(isFinite(v)&&v>=+n.min&&v<=+n.max)use(v)};
   n.onblur=()=>{const v=n.valueAsNumber;if(isFinite(v))use(Math.round(cl(v,+n.min,+n.max)*100)/100);n.value=O[k]};n.onkeydown=e=>{if(e.key==='Enter')n.blur()}}
 for(const k of['len','hold','vol','res','title','intro','outro','cam','motion','zoom','tilt','base','col','ter','zfx','icon','marks','hide'])$(k).addEventListener(['len','hold','vol','zoom','tilt','title','col'].includes(k)?'input':'change',()=>{const e=$(k);O[k]=e.type==='checkbox'?e.checked:e.type==='range'?+e.value:e.value;syncUI();
-  if(k==='base'||k==='col'||k==='ter'){look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
+  if(k==='base'||k==='col'||k==='ter'){if(picking)setPick(false);look();if(V)show(frame)}else if(!['res','title','marks','icon','vol'].includes(k))replan(true);if(k==='vol')AU.volume=O.vol/100;else if(playing)setPlay(false)});
 $('asp').onclick=e=>{const v=e.target.dataset.v;if(!v)return;O.asp=v;setPlay(false);syncUI();sizeStage();replan(true)};
 $('pre').onclick=e=>{const b=e.target.dataset;if(!b.a)return;O.asp=b.a;O.len=+b.l;setPlay(false);syncUI();sizeStage();replan(true)};
 // on phones the play bar stays at the bottom, so bring the preview back into view when it starts
 const phone=matchMedia('(max-width:860px)'),toPreview=()=>{if(phone.matches&&$('stagebox').getBoundingClientRect().top<-40)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('play').onclick=()=>{if(!V)return;setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{setPlay(false);elev=null;V&&show(+$('seek').value)};
+$('play').onclick=()=>{if(!V)return;if(picking)setPick(false);setPlay(!playing);if(playing)toPreview()};$('seek').oninput=()=>{if(picking)setPick(false);setPlay(false);elev=null;V&&show(+$('seek').value)};
 addEventListener('keydown',e=>{if(e.code==='Space'&&V&&!busy&&!$('app').hidden&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();setPlay(!playing)}});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&show(frame)}},120)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(M&&!busy){sizeStage();bars();V&&!picking&&show(frame)}},120)});
 
 // ---------- exports ----------
-const fname=e=>`timeline ${iso(sel().a)} to ${iso(Math.min(M.t1,sel().b-1))}.${e}`;
+const fname=e=>`${M.plan?'trip plan':'timeline'} ${iso(sel().a)} to ${iso(Math.min(M.t1,sel().b-1))}.${e}`;
 function save(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);window.LAST={name,data}}
 const esc=s=>s.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),utc=u=>D(u).toISOString().slice(0,19)+'Z';
 const legName=l=>`${dstr(l.t0)}${l.mode?', '+l.mode:''}, ${nf(l.km)} km`;
@@ -582,10 +627,11 @@ $('stop').onclick=()=>{cancel=true;$('pe').textContent='Cancelling…'};
 const TITLE=document.title,left=s=>s>=5400?`About ${(s/3600).toFixed(1)} hours left`:s>90?`About ${Math.round(s/60)} min left`:`About ${Math.max(5,Math.round(s/5)*5)} sec left`;
 function progress(f,eta,detail){const p=Math.floor(f*100)+'%';$('pb').value=f;$('pp').textContent=p;if(!cancel)$('pe').textContent=eta;$('pt').textContent=detail;document.title=`${p} Making video`}
 let tt;function toast(m,bad){const t=$('toast');clearTimeout(tt);t.hidden=!m;t.className=bad?'bad':'';t.textContent=m||'';if(m)tt=setTimeout(()=>t.hidden=true,8000)}
-addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(busy||dirty)e.preventDefault()});
 const drawn=()=>new Promise(r=>{const tm=map.style.tileManagers||map.style.sourceCaches;let t;const h=()=>{if(!tm){map.off('render',h);map.once('idle',end);return}if(map._sourcesDirty||map._styleDirty||!map.style._loaded)return;for(const k in tm)if(!tm[k].loaded())return;end()},end=()=>{clearTimeout(t);map.off('render',h);r()};t=setTimeout(end,15000);map.on('render',h)});
 const settled=()=>new Promise(r=>{const t=setTimeout(r,15000);map.once('idle',()=>{clearTimeout(t);r()})});
 $('mp4').onclick=async()=>{
+  if(picking)setPick(false);
   $('err').textContent='';if(typeof VideoEncoder==='undefined'){$('err').textContent='This browser cannot make MP4 files. Open this page in Chrome or Edge.';return}
   const[W,H]=outSize(),px=W*H,base={width:W,height:H,framerate:FPS,bitrate:Math.round(px*lerp(12.5,8,cl((V.dur-120)/480))),bitrateMode:'variable'};let cfg=null,mc='avc';
   for(const hw of['prefer-software','no-preference'])for(const[c,m]of[[px>2.2e6?'avc1.640033':'avc1.640028','avc'],[px>2.2e6?'avc1.4d0033':'avc1.4d0028','avc'],...(hw==='no-preference'?[['vp09.00.51.08','vp9']]:[])])try{if(cfg)break;if((await VideoEncoder.isConfigSupported({...base,codec:c,hardwareAcceleration:hw})).supported){cfg={...base,codec:c,hardwareAcceleration:hw};mc=m;break}}catch{}
@@ -605,7 +651,7 @@ $('mp4').onclick=async()=>{
     sizeStage(W/LW());lastSi=-1;elev=null;let w=settled();pose(0);await w;elev=null;
     const n=V.F.length,raf=()=>new Promise(requestAnimationFrame),zz=t=>new Promise(r=>setTimeout(r,t));
     // download the pictures for the next 30 seconds together, before drawing them one by one
-    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20)}
+    const warm=async(a,b)=>{const e=elev;if(!a)progress(0,'Loading the map…','Keep this page open and visible.');for(let i=a;i<b&&!cancel;i+=4){pose(i);await raf();await raf();while(pend>60&&!cancel)await zz(20);if(!a&&i%20===0)progress(0,'Loading the map…',`${nf(TC.size-pend)} map pictures loaded. Keep this page open and visible.`)}
       for(let k=0;pend&&k<400&&!cancel;k++)await zz(50);lastSi=-1;elev=e};
     lastSi=-1;elev=null;w=settled();pose(0);await w;elev=null;const t0=performance.now();
     for(let i=0;i<n&&!cancel&&!fail;i++){if(i%900===0)await warm(i,Math.min(n,i+900));if(aenc&&i%FPS===0)sound(aenc,i/FPS,n/FPS);pose(i);await drawn();paint(cv,i,true);
@@ -640,5 +686,60 @@ $('pick').onclick=()=>$('file').click();$('pickdir').onclick=()=>$('dir').click(
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')});addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');if(!busy&&!M&&e.dataTransfer.files.length)load(e.dataTransfer.files)});
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))fetch('Timeline.json').then(r=>r.ok?r.blob():null).then(b=>b&&!M&&load([new File([b],'Timeline.json')])).catch(()=>{});
+
+// ---------- planner screen ----------
+const ROUTES=new Map();let routeJob=Promise.resolve();
+const ROUTER='https://routing.openstreetmap.de/routed-';
+function openPlanner(p){PL=p||{start:iso(Date.now()+14*DAY),title:'',stops:[]};$('start').hidden=true;$('app').hidden=false;document.body.classList.add('planning');O.hide=false;O.title=PL.title||'';
+  if(PL.stops.length<2)M=planModel(PL,ROUTES);applyPlan(true);view={y:null,m:null};syncUI();drawStops();makeMap();map?.once('load',()=>{wireMap();if(PL.stops.length<2)setPick(true)})}
+function applyPlan(first){M=planModel(PL,ROUTES);ranges=[{a:M.t0,b:M.t1+1}];off.clear();pin.clear();for(const l of M.legs)pin.add(l.t0);if(!first){setPlay(false);replan(true)}fetchRoutes();planSummary()}
+function changedPlan(redraw=true){dirty=true;applyPlan();if(redraw)drawStops();if(picking)drawPick()}
+// road routes are asked for one at a time, no more than one a second, and kept for this visit
+function fetchRoutes(){for(let i=1;i<PL.stops.length;i++){const a=PL.stops[i-1],b=PL.stops[i],by=b.by,road=BY[by].road;if(!road)continue;const k=routeKey(a,b,by);if(ROUTES.has(k))continue;ROUTES.set(k,{wait:true});
+    const want=()=>PL.stops.some((s,j)=>j&&BY[s.by].road&&routeKey(PL.stops[j-1],s,s.by)===k);
+    routeJob=routeJob.then(async()=>{if(!want()){ROUTES.delete(k);return}let res={fail:true};
+      try{const r=await fetch(`${ROUTER}${road}/route/v1/driving/${k.split(':')[1]}?overview=full&geometries=geojson`,{signal:AbortSignal.timeout(20000)}),j=await r.json(),q=j.routes?.[0];
+        if(q&&q.geometry.coordinates.length>1){const km=q.distance/1000,gap=km/1200,pts=[];for(const c of q.geometry.coordinates){const p={lon:c[0],lat:c[1]};if(!pts.length||hav(pts.at(-1),p)>=gap)pts.push(p)}
+          // a stop far from any road (an island, say) would give a route that misses it
+          if(hav(pts[0],a)<15&&hav(pts.at(-1),b)<15)res={pts,km,h:q.duration/3600}}}catch{}
+      while(busy)await new Promise(r=>setTimeout(r,500));
+      ROUTES.set(k,res);applyPlan();drawStops();if(picking)drawPick();await new Promise(r=>setTimeout(r,1100))})}}
+function planSummary(){const km=M.legs.reduce((s,l)=>s+l.km,0),h=M.legs.reduce((s,l)=>s+(l.t1-l.t0)/HR,0),n=M.legs.length?planDay(M,M.stays.at(-1).t0):0,wait=PL.stops.some((q,i)=>i&&BY[q.by].road&&ROUTES.get(routeKey(PL.stops[i-1],q,q.by))?.wait);
+  $('plansum').textContent=M.legs.length?`${n} ${n===1?'day':'days'}, ${nf(km)} km, about ${hm(h)} travelling${wait?'. Finding roads…':''}`:'Add two or more places to see the route.';$('plansave').disabled=!PL.stops.length}
+function addStop(p){const s={name:p.name??(nearTown(p)||`Stop ${PL.stops.length+1}`),lat:+(+p.lat).toFixed(5),lon:+(+p.lon).toFixed(5),nights:PL.stops.length?1:0,by:PL.stops.at(-1)?.by||'Car'};
+  const l=PL.stops.at(-1);if(l&&hav(l,s)<1){toast('That is the same place as the last stop.',true);return}if(PL.stops.length>=60){toast('A plan can have up to 60 places.',true);return}PL.stops.push(s);changedPlan()}
+function drawStops(){const el=$('stops');const keep=document.activeElement?.dataset?.k;el.textContent='';
+  PL.stops.forEach((s,i)=>{const li=document.createElement('li'),mk=(t,a={})=>{const e=document.createElement(t);for(const k in a)k in e?e[k]=a[k]:e.setAttribute(k,a[k]);return e};
+    if(i){const l=M.legs[i-1],r=BY[s.by].road&&ROUTES.get(routeKey(PL.stops[i-1],s,s.by)),d=mk('div',{className:'go2'}),se=mk('select');se.dataset.k='by'+i;se.setAttribute('aria-label',`Travel to ${s.name} by`);for(const k in BY)se.append(mk('option',{value:k,textContent:k}));se.value=s.by;se.onchange=()=>{s.by=se.value;changedPlan()};
+      d.append(se,mk('span',{textContent:r?.wait?'Finding the road…':l?`${l.est?'About ':''}${nf(l.km)} km, ${hm((l.t1-l.t0)/HR)}${r?.fail?'. No road found, so this is a curved line':''}`:''}));li.append(d)}
+    const row=mk('div',{className:'st'}),n=mk('input',{type:'text',value:s.name,maxLength:40}),nt=mk('input',{type:'number',min:0,max:365,step:1,value:s.nights}),b=mk('div',{className:'mv'});
+    n.dataset.k='n'+i;nt.dataset.k='t'+i;n.setAttribute('aria-label',`Name of stop ${i+1}`);nt.setAttribute('aria-label',`Nights in ${s.name}`);
+    n.onchange=()=>{s.name=n.value.trim()||nearTown(s)||`Stop ${i+1}`;changedPlan()};nt.onchange=()=>{s.nights=Math.round(cl(nt.valueAsNumber||0,0,365));changedPlan()};
+    const act=(t,label,fn,dis)=>{const x=mk('button',{textContent:t,title:label,disabled:!!dis});x.setAttribute('aria-label',`${label}: ${s.name}`);x.onclick=fn;b.append(x)},swap=j=>{[PL.stops[i],PL.stops[j]]=[PL.stops[j],PL.stops[i]];changedPlan()};
+    act('↑','Move up',()=>swap(i-1),!i);act('↓','Move down',()=>swap(i+1),i===PL.stops.length-1);act('✕','Remove',()=>{PL.stops.splice(i,1);changedPlan()});
+    const w=mk('label',{className:'nt'});w.append(nt,i===0||s.nights!==1?'nights':'night');row.append(mk('span',{className:'no',textContent:i+1}),n,w,b);li.append(row);el.append(li)});
+  if(keep)el.querySelector(`[data-k="${keep}"]`)?.focus();$('planback').hidden=PL.stops.length<2||hav(PL.stops[0],PL.stops.at(-1))<1;$('plandate').value=PL.start}
+// search by name, or paste coordinates
+function drawFound(){const q=$('planq').value,c=readCoords(q),list=c?[{...c,name:undefined,label:`${c.lat}, ${c.lon}`}]:findTowns(q),el=$('found');el.textContent='';
+  for(const p of list){const b=document.createElement('button'),s=document.createElement('span');b.textContent=p.label||p.name;s.textContent=p.label?'Use these coordinates':`${p.lat.toFixed(1)}, ${p.lon.toFixed(1)}`;b.append(s);b.onclick=()=>{$('planq').value='';el.textContent='';addStop(p);$('planq').focus()};el.append(b)}
+  if(!list.length&&q.trim().length>1){const s=document.createElement('p');s.className='hint';s.textContent='Not in the list of towns. Choose it on the map, or paste its latitude and longitude.';el.append(s)}}
+$('planq').oninput=drawFound;$('planq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('found').querySelector('button')?.click()}if(e.key==='ArrowDown'){e.preventDefault();$('found').querySelector('button')?.focus()}};
+$('found').onkeydown=e=>{const d={ArrowDown:'nextElementSibling',ArrowUp:'previousElementSibling'}[e.key];if(d){e.preventDefault();(document.activeElement[d]||$('planq')).focus()}};
+$('plandate').onchange=()=>{if($('plandate').value){PL.start=$('plandate').value;changedPlan()}};
+$('planback').onclick=()=>{const a=PL.stops[0];PL.stops.push({...a,nights:0,by:PL.stops.at(-1).by});changedPlan()};
+$('plansave').onclick=()=>{save(JSON.stringify({type:'trip-plan',version:1,title:O.title.trim(),start:PL.start,stops:PL.stops},null,1),`trip plan ${PL.start}.json`,'application/json');dirty=false};
+// choosing on the map: drag and zoom freely, tap to add
+function setPick(v){if(!map||!PL)return;picking=v;setPlay(false);document.body.classList.toggle('picking',v);$('planpick').textContent=v?'Done':'Choose on map';$('planpick').setAttribute('aria-pressed',v);
+  for(const h of['dragPan','scrollZoom','touchZoomRotate','doubleClickZoom'])map[h][v?'enable':'disable']();map.touchZoomRotate.disableRotation();
+  if(v){note('');map.setTerrain(null);let c={center:[79,22.5],zoom:3.4};if(PL.stops.length){const b=[180,90,-180,-90];for(const s of PL.stops){b[0]=Math.min(b[0],s.lon);b[1]=Math.min(b[1],s.lat);b[2]=Math.max(b[2],s.lon);b[3]=Math.max(b[3],s.lat)}const f=fit(b,LW(),LH(),.7);c={center:[f[0],f[1]],zoom:Math.min(f[2],PL.stops.length>1?12:6)}}
+    map.jumpTo({...c,pitch:0,bearing:0,elevation:0});map.setLayoutProperty('lab','visibility','visible');drawPick()}
+  else{look();lastSi=-1;if(V)show(frame);else replan()}}
+function drawPick(){const ln=M.legs.map(l=>l.p.filter((_,i)=>i%Math.ceil(l.p.length/400)===0||i===l.p.length-1).map(q=>[q.lon,q.lat]));map.getSource('cur').setData(EMPTY);map.getSource('done').setData({type:'Feature',properties:{ds:0},geometry:{type:'MultiLineString',coordinates:ln}});lastSi=-1}
+function paintPick(){const cv=$('ov'),x=cv.getContext('2d'),W=LW(),H=LH(),k=cv.width/W;x.setTransform(k,0,0,k,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);x.shadowColor='rgba(0,0,0,.85)';
+  PL.stops.forEach((s,i)=>{const o=map.project([s.lon,s.lat]);x.shadowBlur=6*k;x.fillStyle=O.col;x.beginPath();x.arc(o.x,o.y,15,0,7);x.fill();x.shadowBlur=0;x.fillStyle='#17202a';x.textAlign='center';x.font=`700 16px ${F1}`;x.fillText(i+1,o.x,o.y+6)});
+  x.shadowBlur=6*k;x.fillStyle='#fff';x.textAlign='center';x.font=`600 24px ${F1}`;x.fillText('Tap the map to add a place',W/2,46);x.shadowBlur=0}
+function wireMap(){map.on('click',e=>{if(picking)addStop({lat:e.lngLat.lat,lon:((e.lngLat.lng+540)%360)-180})})}
+$('planpick').onclick=()=>setPick(!picking);
+$('plan').onclick=()=>openPlanner();
 
 </script></body></html>

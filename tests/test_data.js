@@ -36,4 +36,15 @@ const short=M.legs.slice().sort((a,b)=>a.km-b.km).find(l=>base.legs.some(q=>q.t0
 assert(!P({len:14}).legs.some(l=>l.t0===short.t0));assert(P({len:14,pin:new Set([short.t0])}).legs.some(l=>l.t0===short.t0),'a kept journey must stay');
 assert.equal(P({off:new Set(M.legs.map(l=>l.t0))}),null);assert.equal(P({ranges:[]}),null);
 const two=P({ranges:[{a:leg('Home to Jaipur').t0,b:leg('Home to Jaipur').t1},{a:leg('Mumbai to Panaji').t0,b:leg('Mumbai to Panaji').t1}]});assert.equal(two.legs.length,2);assert.equal(two.SC.filter(s=>s.cut).length,1);
+// planned trips
+const Z=new Function('PLACES',src('data.js')+src('plan.js')+';return{hm,planModel,planDay,readPlan,findTowns,readCoords,plan,routeKey,hav,DAY,BY}')(JSON.parse(src('lib/places.json')));
+const S=(name,lat,lon,nights,by)=>({name,lat,lon,nights,by}),pl={start:'2027-03-05',stops:[S('Delhi',28.61,77.21,0,'Car'),S('Jaipur',26.91,75.79,2,'Car'),S('Udaipur',24.58,73.71,1,'Train'),S('Agonda',15.04,73.99,3,'Flight'),S('Delhi',28.61,77.21,0,'Flight')]};
+const road=new Map([[Z.routeKey(pl.stops[0],pl.stops[1],'Car'),{pts:[{lat:28.4,lon:77},{lat:27.5,lon:76.2}],km:285,h:3.6}]]),pm=Z.planModel(pl,road);
+assert.equal(pm.legs.length,4);assert.equal(pm.legs[0].km,285);assert(!pm.legs[0].est&&pm.legs[1].est);assert.deepEqual(pm.legs.map(l=>Z.planDay(pm,l.t0)),[1,3,4,7]);
+for(const l of pm.legs){assert(l.p.every((p,i)=>!i||p.t>=l.p[i-1].t)&&l.t0>=l.from.t1&&l.to.t0>=l.t1);assert(Z.hav(l.p[0],l.from)<.1&&Z.hav(l.p.at(-1),l.to)<.1)}
+for(const len of[10,30,600]){const v=Z.plan(pm,{ranges:[{a:pm.t0,b:pm.t1+1}],pin:new Set(pm.legs.map(l=>l.t0)),len,hold:.5,LW:720,LH:1280,cam:'north',motion:1,zoom:0,tilt:35,intro:true,outro:true,hide:false,zfx:true});assert.equal(v.legs.length,4,'every planned stop is shown');assert(Math.abs(v.dur-len)<.8,len+' plan lasts '+v.dur);assert(v.F.every(f=>f.c.every(isFinite)));assert(v.marks.some(m=>m.name==='Agonda'))}
+assert.deepEqual([3.98,4.02,.01,1,2.5].map(Z.hm),['4 h','4 h','5 min','1 h','2 h 30 min']);
+for(const n of[0,1])assert.equal(Z.planModel({start:'2027-03-05',stops:pl.stops.slice(0,n)},road).legs.length,0);
+assert.equal(Z.findTowns('mumb')[0].name,'Mumbai');assert.equal(Z.findTowns('goa').length>0,true);assert.deepEqual(Z.readCoords('15.04, 73.99'),{lat:15.04,lon:73.99});assert.equal(Z.readCoords('95, 10'),null);
+assert.equal(Z.readPlan({semanticSegments:[]}),null);assert.deepEqual(Z.readPlan(JSON.parse(JSON.stringify({type:'trip-plan',...pl}))).stops,pl.stops);assert.equal(Z.readPlan({type:'trip-plan',stops:[{lat:'x',lon:1},{lat:1,lon:2,by:'Rocket',nights:-4}]}).stops[0].by,'Car');
 console.log('all passed');

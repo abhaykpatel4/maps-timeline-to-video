@@ -1,5 +1,13 @@
 # What changed
 
+## 1.4.0
+
+- **Plan a trip.** Add places by name, by tapping the map or by coordinates. Set the start date, the nights in each place and how you travel between them, and change the order at any time.
+- Car, bus, motorcycle, cycling and walking follow real roads, with distance and travel time. Trains, flights and ferries are drawn as curves, and their times are estimates.
+- The plan plays and downloads like a recorded trip: MP4, Google Earth, GPX and GeoJSON, with "Day 1", "Day 2" and so on in the captions.
+- **Save plan** keeps it as a file. Drop that file on the start page to go on with it.
+- Videos with fast camera moves are made faster, because map pictures are loaded together beforehand.
+
 ## 1.3.2
 
 - The map starts with "Satellite, major cities". Plain satellite is still in the Style menu.
